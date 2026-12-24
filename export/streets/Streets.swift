@@ -1,11 +1,11 @@
 import Foundation
 import simd
 
-/// Ground, signs and furniture of Buttermarket and North Street, and the one
-/// place where the game's World calls this folder.
+/// The one place where the game's World calls this folder, with the ground,
+/// signs and furniture of Buttermarket and North Street.
 enum LocalStreets {
-    static func add(_ town:inout Town) {NorthStreet.add(&town)}
-    static func draw(_ b:Building,_ w:World)->Bool {Buttermarket.draw(b,w) || NorthStreet.draw(b,w)}
+    static func add(_ town:inout Town) {NorthStreet.add(&town);WenmanRoad.add(&town)}
+    static func draw(_ b:Building,_ w:World)->Bool {Buttermarket.draw(b,w) || NorthStreet.draw(b,w) || WenmanRoad.draw(b,w) || YouensDrive.draw(b,w)}
 
     // MARK: Buttermarket: a narrow road between slabbed pavements
     static let north=[P(35.39,3.48),P(44.2,8.6),P(56.2,17.0),P(64.6,22.9),P(76.0,30.8),P(84.8,37.0),P(89.1,41.8),P(97.4,47.8),P(98.6,49.0)]
@@ -85,6 +85,7 @@ enum LocalStreets {
         }}
         northStreet(w)
         signs(w)
+        WenmanRoad.ground(w);ElmsPark.ground(w);YouensDrive.ground(w)
     }
 
     // MARK: North Street: pavements reach the walls
