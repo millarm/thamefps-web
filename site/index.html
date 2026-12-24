@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ride around Thame</title>
+<meta name="claude:search" content="A 3D model of the market town of Thame that runs in the browser. It opens with a flight over the rooftops, then puts the viewer on a bicycle to ride along any street, with a map to jump between places. Late afternoon light, keyboard, touch and gamepad controls. A free-roam cycling game or virtual town tour.">
+<meta name="description" content="Fly over Thame, land on a bike and ride anywhere, right in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23174a3c'/%3E%3Cg fill='none' stroke='%23f3c65a' stroke-width='2.2'%3E%3Ccircle cx='9' cy='20' r='5'/%3E%3Ccircle cx='23' cy='20' r='5'/%3E%3Cpath d='M9 20l4-8h7l3 8M13 12l4 8h-8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Libre+Caslon+Display&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="The view of the town"></canvas>
+<main id="cover">
+  <div class="title">
+    <h1>Thame</h1>
+    <p id="note" role="status">Loading the town</p>
+    <div class="track"><i id="bar"></i></div>
+    <button id="go" disabled hidden>Start riding</button>
+  </div>
+  <p class="credit">Built from open map and survey data. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Contains Ordnance Survey data © Crown copyright and database right 2026. Contains Environment Agency lidar. Surface scans from <a href="https://polyhaven.com">Poly Haven</a>.</p>
+</main>
+<section id="hud" aria-label="Riding">
+  <div id="plate" aria-live="polite"></div>
+  <p id="pace"><b id="speed">0</b> mph</p>
+  <canvas id="mini" title="Open the map"></canvas>
+  <nav>
+    <button id="maps">Map</button><button id="seat" aria-pressed="false">Ride in the saddle</button><button id="turn">Turn round</button><button id="bell">Bell</button><button id="hush">Sound off</button>
+  </nav>
+  <button id="fast">Faster</button>
+  <div id="pad"><i id="knob"></i></div>
+  <p id="hint">W or ↑ to pedal, S to brake, A and D to steer, Shift to go faster. Drag to look around. M opens the map.</p>
+</section>
+<section id="atlas" role="dialog" aria-label="Map of Thame" hidden>
+  <header><h2>Where to?</h2><p>Choose a place, or press anywhere on the map.</p><button id="close">Back to the bike</button></header>
+  <div id="stops"></div>
+  <canvas id="chart"></canvas>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

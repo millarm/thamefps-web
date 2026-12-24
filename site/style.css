@@ -1,0 +1,72 @@
+:root { --paper: #fbf8ee; --ink: #16231d; --green: #174a3c; --sun: #f3c65a; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8ea6bd; color: var(--ink); font: 16px/1.45 Cabin, "Gill Sans", "Gill Sans MT", Calibri, sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas { display: block; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+#cover { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); color: #fff; transition: opacity .7s; background: linear-gradient(180deg, #56789b, #a9b8bf 55%, #6d7d55); }
+#cover.ready { background: linear-gradient(180deg, rgb(12 28 38 / .10) 35%, rgb(12 28 24 / .62)); }
+#cover.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .7s, visibility 0s .7s; }
+.title { align-self: end; padding-bottom: 26px; }
+h1 { margin: 0; font: 400 clamp(96px, 21vw, 260px)/.8 "Libre Caslon Display", "Big Caslon", Baskerville, serif; letter-spacing: -.035em; margin-left: -.04em; text-shadow: 0 2px 40px rgb(10 25 30 / .35); }
+#note { margin: 28px 0 0; font-size: clamp(18px, 2vw, 23px); text-shadow: 0 1px 12px rgb(10 25 30 / .6); }
+.failed #note { max-width: 34em; }
+.track { width: min(360px, 80vw); height: 5px; margin-top: 16px; background: rgb(255 255 255 / .3); border-radius: 3px; overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .3s; }
+.failed .track, .failed #go { display: none; }
+#go { margin-top: 20px; min-height: 58px; padding: 0 34px; font-size: 20px; font-weight: 700; color: var(--ink); background: var(--sun); border-radius: 29px; box-shadow: 0 6px 24px rgb(10 25 30 / .3); }
+#go:hover { background: #ffd778; }
+.credit { margin: 0; max-width: 90ch; font-size: 13px; opacity: .92; text-shadow: 0 1px 6px rgb(10 25 30 / .7); }
+
+#hud { position: fixed; inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); pointer-events: none; opacity: 0; transition: opacity .5s; }
+.riding #hud { opacity: 1; }
+#hud button, #hud #mini { pointer-events: none; }
+.riding #hud button, .riding #hud #mini { pointer-events: auto; }
+/* The street name is set like the plates on the town's own walls. */
+#plate { position: absolute; left: 0; bottom: 0; padding: 9px 18px 8px; font-weight: 700; font-size: clamp(17px, 2.2vw, 24px); line-height: 1.15; color: #111; background: #fff; border: 2px solid #111; outline: 3px solid #fff; border-radius: 3px; margin: 3px; box-shadow: 0 4px 18px rgb(10 25 20 / .3); max-width: 62vw; }
+#plate:empty { display: none; }
+#plate.new { animation: plate .5s; }
+@keyframes plate { from { transform: translateY(14px); opacity: 0; } }
+#pace { position: absolute; right: 0; bottom: 0; margin: 0; color: #fff; font-size: 17px; text-shadow: 0 1px 10px rgb(10 25 20 / .8); }
+#pace b { font: 400 58px/.8 "Libre Caslon Display", Baskerville, serif; font-variant-numeric: lining-nums; }
+#mini { position: absolute; right: 0; top: 0; width: 168px; height: 168px; border-radius: 50%; border: 4px solid var(--paper); box-shadow: 0 4px 18px rgb(10 25 20 / .35); cursor: pointer; }
+#hud nav { position: absolute; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 190px); }
+#hud nav button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: rgb(251 248 238 / .92); }
+#hud nav button:hover { background: #fff; }
+#hint { position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); width: max-content; max-width: min(90%, 620px); margin: 0; padding: 12px 20px; text-align: center; color: #fff; background: rgb(18 50 41 / .86); border-radius: 12px; opacity: 0; transition: opacity .5s; }
+#hint.shown { opacity: 1; }
+#pad, #fast { display: none; }
+@media (pointer: coarse) {
+  .riding #pad { display: block; position: fixed; left: 96px; top: calc(100% - 176px); width: 124px; height: 124px; margin: -62px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .65); background: rgb(18 50 41 / .22); pointer-events: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: rgb(255 255 255 / .85); }
+  .riding #fast { display: block; position: absolute; right: 0; bottom: 76px; width: 92px; height: 92px; border-radius: 50%; background: rgb(251 248 238 / .85); touch-action: none; }
+  #fast.held { background: var(--sun); }
+  #hint { bottom: 210px; }
+}
+@media (max-width: 640px) {
+  #mini { width: 112px; height: 112px; }
+  #hud nav { max-width: calc(100% - 124px); }
+  #hud nav button { padding: 0 13px; font-size: 15px; }
+  #seat, #turn { order: 2; }
+}
+@media (max-height: 480px) { h1 { font-size: 110px; } #note { margin-top: 14px; } #go { margin-top: 12px; min-height: 48px; } .title { padding-bottom: 12px; } }
+
+#atlas { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / 270px minmax(0, 1fr); background: var(--green); color: var(--paper); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#atlas header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 16px 22px; }
+#atlas h2 { margin: 0; font: 400 40px/1 "Libre Caslon Display", Baskerville, serif; }
+#atlas header p { margin: 0; flex: 1 1 200px; }
+#close { min-height: 44px; padding: 0 20px; border-radius: 22px; color: var(--ink); background: var(--sun); }
+#stops { overflow-y: auto; padding: 0 12px 16px; touch-action: pan-y; }
+#stops button { display: block; width: 100%; min-height: 40px; padding: 7px 12px; text-align: left; background: none; border-radius: 8px; }
+#stops button:hover { background: rgb(255 255 255 / .14); }
+#chart { width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+@media (max-width: 700px) {
+  #atlas { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+  #stops { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; touch-action: pan-x; }
+  #stops button { flex: none; width: auto; min-height: 44px; background: rgb(255 255 255 / .14); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

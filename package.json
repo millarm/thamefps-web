@@ -1,0 +1,14 @@
+{
+  "name": "thame-web",
+  "private": true,
+  "type": "module",
+  "description": "Thame in a browser: packs the exported town and holds the page that draws it",
+  "scripts": {
+    "pack": "node pack/pack.mjs"
+  },
+  "dependencies": {
+    "meshoptimizer": "1.3.0",
+    "sharp": "^0.35.6",
+    "three": "0.184.0"
+  }
+}

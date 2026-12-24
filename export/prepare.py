@@ -1,0 +1,173 @@
+"""Copy the game's Swift files for a Linux build of the model exporter.
+
+The tests inside them drive the renderer, the controls and the sound, none of
+which exist here, so their bodies are emptied. Nothing else is changed.
+"""
+import json
+import pathlib
+import re
+import sys
+
+root, out = map(pathlib.Path, sys.argv[1:3])
+SKIP = set("""main Outlines Game HUD LiveProfile Replay Look Opening Controller Rumble Sound Ambience Acoustics Equipment Hands
+Breakup PulseMark CostStudy FrameBudget Courses SightGuide Simulation Incoming Aim CombatLight ContactLight TextureBinding
+check_atlases check_contact_offsets""".split())
+
+
+def skip_text(s, i):
+    """Return the index after a string literal or comment at i, or i itself."""
+    if s.startswith("//", i):
+        j = s.find("\n", i)
+        return len(s) if j < 0 else j
+    if s.startswith("/*", i):
+        return s.index("*/", i) + 2
+    if s[i] != '"':
+        return i
+    end = '"""' if s.startswith('"""', i) else '"'
+    i += len(end)
+    while not s.startswith(end, i):
+        if s.startswith("\\(", i):
+            depth, i = 1, i + 2
+            while depth:
+                j = skip_text(s, i)
+                if j != i:
+                    i = j
+                    continue
+                depth += {"(": 1, ")": -1}.get(s[i], 0)
+                i += 1
+        else:
+            i += 2 if s[i] == "\\" else 1
+    return i + len(end)
+
+
+def close(s, i):
+    """Index after the brace that matches the one at i."""
+    depth = 0
+    while True:
+        j = skip_text(s, i)
+        if j != i:
+            i = j
+            continue
+        depth += {"{": 1, "}": -1}.get(s[i], 0)
+        i += 1
+        if not depth:
+            return i
+
+
+NAMES = r"check\w*|audit\w*|bake|validate|demo\w*|\w*[Ss]tudy|\w*[Ff]ilm|compareMotion"
+HEAD = re.compile(r"func (?:%s)\((?:[^()]|\([^()]*\))*\)(?: throws)?\s*\{" % NAMES)
+
+
+def strip(s):
+    parts, at = [], 0
+    for m in HEAD.finditer(s):
+        if m.start() < at:
+            continue
+        if "WalkGrid" in s and "func bake()" in m.group():
+            continue
+        end = close(s, m.end() - 1)
+        parts += [s[at:m.end()], "}"]
+        at = end
+    return "".join(parts) + s[at:]
+
+
+# Any other function that needs the player, the controls or the renderer.
+GAME = re.compile(r"\b(Run|HUD|Controls|equipment|ContactLight|LiveProfile|WeaponPose|streetName)\b")
+ANY = re.compile(r"^[ \t]*(?:@\w+ )*(?:(?:private|fileprivate|static|mutating|override|convenience) )*(?:func \w+|init\??)(?:<[^>]*>)?"
+                 r"\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[^\n{]*\{", re.M)
+# Expressions that the Linux compiler gives up on, split up or with their types
+# spelled out. Each must still be present, so a change to the game shows up here.
+PLAIN = {
+    "World.swift": [
+        ("let brick=OldRows.contains(b.id)", "let plain:[Int]=[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d], homely:[Int]=[0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861]\n"
+         "        let given:Int?=rowShop?.paint ?? upperRow?.paint ?? upperNorth?.paint ?? (home ?? homes[origin])?.brick(origin)\n"
+         "        let usual:Int=office ? 0xe1c296:flats ? 0xd4b68b:factory ? 0x985a43:retail ? plain[origin%6]:homely[origin%6]\n"
+         "        let brick:Int=OldRows.contains(b.id)"),
+        ("rowShop?.paint ?? upperRow?.paint ?? upperNorth?.paint ?? (home ?? homes[origin])?.brick(origin) ?? (office ? 0xe1c296:flats ? 0xd4b68b:factory ? 0x985a43:retail ? "
+         "[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d][origin%6] : [0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861][origin%6])", "given ?? usual"),
+        ("let roof=Areas.colour", "let roof:Int=Areas.colour"),
+    ],
+    "ChinnorArea.swift": [
+        ("filter { a,b in\n            abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5 && abs(a.x-b.x)>3 && (left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4)",
+         "filter { (a:P,b:P)->Bool in\n            let level=abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5, wide=abs(a.x-b.x)>3\n"
+         "            let end:Bool=left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4\n            return level && wide && end"),
+    ],
+    "MarketSeats.swift": [
+        ("let centre=base+d*(radius*scale)+w*(sample()-0.5)*0.073*scale+up*(h*scale)",
+         "let slip:Double=(sample()-0.5)*0.073*scale, start:V=base+d*(radius*scale)\n                let centre:V=start+w*slip+up*(h*scale)"),
+        ("let tip=centre+(w*side*(0.039+0.054*sample())+d*0.045+up*(sample()-0.57)*0.103)*scale",
+         "let out:Double=side*(0.039+0.054*sample()), lift:Double=(sample()-0.57)*0.103\n                    let reachOut:V=w*out+d*0.045+up*lift\n"
+         "                    let tip:V=centre+reachOut*scale"),
+    ],
+    "Paving.swift": [("private var nodes=[Pelican.Lamp", "var nodes=[Pelican.Lamp")],
+    # sin and cos differ in the last digit from the Mac that baked the reflections.
+    "Vehicles.swift": [("(try? JSONDecoder().decode([V].self,from:data))==probes",
+                        "(try? JSONDecoder().decode([V].self,from:data)).map{$0.count==probes.count && zip($0,probes).allSatisfy{distance($0,$1)<0.00001}}==true")],
+    "Deli.swift": [("PKey(floor($0/8))", "PKey(simdFloor($0/8))")],
+    "Street.swift": [("text(name,q.x-width/2+8,q.y-40,22,teal)", "text(name,Double(q.x)-width/2+8,Double(q.y)-40,22,teal)")],
+}
+
+
+def plain(name, s):
+    for a, b in PLAIN.get(name, []):
+        if a not in s:
+            sys.exit(f"{name} no longer contains: {a[:70]}")
+        s = s.replace(a, b, 1)
+    s = s.replace("Thame.inside(", "thame_export.inside(")  # the module has another name here
+    return s.replace("Bundle.main", "GameBundle")
+
+
+def unplay(s):
+    for m in reversed(list(re.finditer(r"^(?:private )?extension (?:HUD|Run)\b[^\n{]*\{", s, re.M))):
+        s = s[:m.start()] + s[close(s, m.end() - 1):]
+    parts, at = [], 0
+    for m in ANY.finditer(s):
+        if m.start() < at:
+            continue
+        end = close(s, m.end() - 1)
+        body = s[m.start():end]
+        if GAME.search(body) or re.search(r"\bcamera\.(position|camera|eulerAngles)", body) and not re.search(r"let camera\b", body):
+            parts += [s[at:m.end()], 'fatalError("Not part of the exporter")}']
+            at = end
+    return "".join(parts) + s[at:]
+
+
+def put(name, text):
+    """Leave unchanged files alone, so that a second build is quick."""
+    kept.add(name)
+    if not (out / name).exists() or (out / name).read_text() != text:
+        (out / name).write_text(text)
+
+
+kept = {"main.swift"}
+out.mkdir(parents=True, exist_ok=True)
+for f in sorted(root.glob("*.swift")):
+    if f.stem not in SKIP:
+        put(f.name, plain(f.name, unplay(strip(f.read_text()))))
+
+put("GameStandIns.swift", """import AppleShim
+import Foundation
+// Only so that signatures naming these types still compile.
+struct Controls {}
+struct Run {var position=P.zero, elevated:RoadBridge?, exploring=false, yaw=0.0}
+final class HUD {}
+enum GameBundle {
+    static let folder=URL(fileURLWithPath:CommandLine.arguments[1])
+    static func url(forResource n:String,withExtension e:String)->URL? {folder.appendingPathComponent(n+"."+e)}
+}
+let spawn=P.zero
+@discardableResult func part(_ g:SCNGeometry,_ at:V,_ tint:Int,_ parent:SCNNode)->SCNNode {
+    let n=SCNNode(geometry:g);n.position=sc(at)
+    g.firstMaterial!.lightingModel = .lambert;g.firstMaterial!.diffuse.contents=color(tint)
+    parent.addChildNode(n)
+    return n
+}
+""")
+for old in out.glob("*.swift"):
+    if old.name not in kept:
+        old.unlink()
+objects = {str(f): {"object": str(out.parent / "obj" / (f.stem + ".o")), "swift-dependencies": str(out.parent / "obj" / (f.stem + ".d"))}
+           for f in out.glob("*.swift")}
+objects[str(out / "main.swift")] = {"object": str(out.parent / "obj/main.o"), "swift-dependencies": str(out.parent / "obj/main.d")}
+objects[""] = {"swift-dependencies": str(out.parent / "obj/module.d")}
+(out.parent / "files.json").write_text(json.dumps(objects))
