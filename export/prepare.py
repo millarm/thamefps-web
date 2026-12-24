@@ -79,21 +79,21 @@ ANY = re.compile(r"^[ \t]*(?:@\w+ )*(?:(?:private|fileprivate|static|mutating|ov
 # spelled out. Each must still be present, so a change to the game shows up here.
 PLAIN = {
     "World.swift": [
-        ("let brick=OldRows.contains(b.id)", "let plain:[Int]=[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d], homely:[Int]=[0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861]\n"
+        ("let brick=Works.wall(b.id) ?? (OldRows.contains(b.id)", "let plain:[Int]=[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d], homely:[Int]=[0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861]\n"
          "        let given:Int?=rowShop?.paint ?? upperRow?.paint ?? upperNorth?.paint ?? (home ?? homes[origin])?.brick(origin)\n"
          "        let usual:Int=office ? 0xe1c296:flats ? 0xd4b68b:factory ? 0x985a43:retail ? plain[origin%6]:homely[origin%6]\n"
-         "        let brick:Int=OldRows.contains(b.id)"),
+         "        let brick:Int=Works.wall(b.id) ?? (OldRows.contains(b.id)"),
         ("rowShop?.paint ?? upperRow?.paint ?? upperNorth?.paint ?? (home ?? homes[origin])?.brick(origin) ?? (office ? 0xe1c296:flats ? 0xd4b68b:factory ? 0x985a43:retail ? "
          "[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d][origin%6] : [0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861][origin%6])", "given ?? usual"),
-        ("let roof=Areas.colour", "let roof:Int=Areas.colour"),
+        ("let roof=Works.roof(b.id) ?? (Areas.colour", "let roof:Int=Works.roof(b.id) ?? (Areas.colour"),
         # Buildings, paving and signs that this repository adds or replaces.
         ("        if b.id==Leisure.id {leisureCentre(m);return}", "        if LocalStreets.draw(b,self) {return}\n        if b.id==Leisure.id {leisureCentre(m);return}"),
         ("            precondition(names==residential.probes.map(\\.name),\"Rebuild the housing atlas with bash build.sh --bake-homes\")\n", ""),
         ("+parkHedges+","+ElmsPark.hedges(parkHedges)+ChinnorBridge.beds+"),
         ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
-        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n"),
-        ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        ChinnorBridge.clear(&fronts)\n        homes=fronts\n"),
+        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),
+        ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        ChinnorBridge.clear(&fronts)\n        MoreStreets.clear(&fronts)\n        homes=fronts\n"),
         ("        for site in Outer.local.sites {fronts", "        Priestend.clear(&fronts)\n        for site in Outer.local.sites {fronts"),
         ("        Oxford.fit(&mapped,&fitted)\n", "        Oxford.fit(&mapped,&fitted)\n        Priestend.fit(&localSurvey)\n"),
         # The deeper stone of The Prebendal's gatehouse and lodge.
@@ -164,8 +164,24 @@ for f in sorted(root.glob("*.swift")):
     if f.stem not in SKIP:
         put(f.name, plain(f.name, unplay(strip(f.read_text()))))
 
-for f in sorted((pathlib.Path(__file__).parent / "streets").glob("*.swift")):
-    put(f.name, f.read_text())
+streets = {f.stem: f.read_text() for f in sorted((pathlib.Path(__file__).parent / "streets").glob("*.swift"))}
+for name, text in streets.items():
+    put(name + ".swift", text)
+
+# A street file that Streets.swift does not name is found here, so that several
+# streets can be rebuilt at once without editing the same lines. Name.swift
+# holds "enum Name" with any of these functions.
+HOOKS = {
+    "draw": ("_ b:Building,_ w:World)->Bool", "b,w", " || ", "false"),   # true if it drew the building
+    "ground": ("_ w:World)", "w", ";", ""),                              # paving, walls, signs and plants
+    "clear": ("_ fronts:inout [Int:Home])", "&fronts", ";", ""),         # house fronts to leave out
+    "fit": ("_ survey:inout Survey)", "&survey", ";", ""),               # corrected outlines
+}
+found = {hook: [n for n, t in streets.items() if f"enum {n} " in t and not re.search(rf"\b{n}\.", streets["Streets"] + str(PLAIN))
+                and f"static func {hook}({taken[0]}" in t] for hook, taken in HOOKS.items()}
+put("StreetList.swift", "import simd\nenum MoreStreets {\n" + "".join(
+    f"    static func {hook}({takes} {{{joint.join(f'{n}.{hook}({gives})' for n in found[hook]) or none}}}\n"
+    for hook, (takes, gives, joint, none) in HOOKS.items()) + "}\n")
 
 put("GameStandIns.swift", """import AppleShim
 import Foundation
