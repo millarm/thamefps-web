@@ -286,8 +286,8 @@ enum Priestend {
         // The tarmac court between the range and the road.
         for q in court {Areas.cover(q)}
     }
-    static let court=[[P(-327.4,-430.2),P(-319.0,-431.0),P(-301.0,-419.5),P(-306.0,-410.2),P(-326.9,-419.4)],
-                      [P(-326.9,-419.4),P(-306.0,-410.2),P(-321.5,-391.6),P(-324.3,-393.6)]]
+    static let court=[[P(-327.4,-430.2),P(-319.0,-431.0),P(-301.0,-419.5),P(-306.2,-410.4),P(-326.9,-419.4)],
+                      [P(-326.9,-419.4),P(-306.2,-410.4),P(-322.9,-392.9),P(-324.3,-393.6)]]
 
     /// The square lodge by the road, with battlements and a chimney.
     static func battlements(_ w:World) {
