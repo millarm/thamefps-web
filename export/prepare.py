@@ -93,6 +93,7 @@ PLAIN = {
         ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
         ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n"),
+        ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        homes=fronts\n"),
         ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
     ],
     "ChinnorArea.swift": [
