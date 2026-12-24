@@ -317,8 +317,8 @@ enum IndustrialUnits {
     /// Two ridges run along the shed, with a lower range on each side.
     static func mkmShed(_ w:World,_ b:Building) {
         let p=b.points, eave=4.7, rise=1.7, roof=0x8b8d8a, pale=0xc9c8bf
-        // The mapped outline keeps a north end that has been taken down.
-        let u=normalize(p[12]-p[0]), out=P(-u.y,u.x), a=p[0]+u*30.7, long=dot(p[10]-a,u)
+        // Streets.swift moves the first corner to the shed's present north end.
+        let u=normalize(p[12]-p[0]), out=P(-u.y,u.x), a=p[0], long=dot(p[10]-a,u)
         let c=a-out*dot(a-p[6],out), d=a+u*long, e=c+u*long
         let west=3.1, east=3.4, k0=dot(p[11]-a,u), k1=dot(p[7]-c,u)
         walls(w,b,[(c,a),(a,d),(d,e),(e,c)],eave,white) {i,s,h in
@@ -708,7 +708,6 @@ enum IndustrialUnits {
         cars(P(156.7,752),P(152.4,772),8,yard,[3,5])
         // MKM's yard, with a brick wall by the road and goods behind it.
         WenmanRoad.wall(w,[P(861.5,853)-out*5,P(843.8,925)-out*5],0.7,red,0xb4543c)
-        palisade(w,P(872.8,853),P(883.0,845.0),0x8d9599);palisade(w,P(883.0,845.0),P(902.9,849.8),0x8d9599)
         for k in 0..<3 {stacks(w,P(868.0,858.5)+P(3,0.75)*Double(k),P(865.0,870.5)+P(3,0.75)*Double(k),7)}
         stacks(w,P(863.5,879.5),P(861.0,890),6);stacks(w,P(905.5,860),P(899.5,886),9)
         lorry(w,P(889.5,855.5),P(-0.97,-0.23),9.5);lorry(w,P(879.5,865),P(-0.97,-0.23),4.6);lorry(w,P(888.5,867.3),P(-0.97,-0.23),4.6)

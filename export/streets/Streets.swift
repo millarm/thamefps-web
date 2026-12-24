@@ -8,6 +8,14 @@ enum LocalStreets {
         NorthStreet.add(&town);WenmanRoad.add(&town)
         // A large block off Bell Lane that has been cleared away.
         town.buildings.removeAll{$0.id==734240242}
+        // The north end of MKM's shed has been taken down. The corners keep
+        // their numbers, with those of the lost part set along the new end.
+        if let i=town.buildings.firstIndex(where:{$0.id==766643994}) {
+            let b=town.buildings[i];var p=b.points
+            let u=normalize(p[12]-p[0]), out=P(-u.y,u.x), a=p[0]+u*30.7, c=a-out*dot(a-p[6],out)
+            for k in 0...5 {p[k]=a+(c-a)*(Double(k)/5)}
+            town.buildings[i]=Building(id:b.id,name:b.name,points:p,height:b.height)
+        }
     }
     static func draw(_ b:Building,_ w:World)->Bool {Buttermarket.draw(b,w) || NorthStreet.draw(b,w) || WenmanRoad.draw(b,w) || YouensDrive.draw(b,w) || Priestend.draw(b,w) || GreyhoundLane.draw(b,w) || ChinnorBridge.draw(b,w) || MoreStreets.draw(b,w)}
 

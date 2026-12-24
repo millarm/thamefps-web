@@ -33,7 +33,7 @@ Twenty-six buildings that were drawn as brick bungalows on lawn. Plans come from
 
 ## Map and survey
 
-- The mapped outline of 766643994 keeps a north end that has been taken down. The yard is drawn there, with the fence that the outline needs, because the bicycle still stops at that outline. Correcting it needs a change to the town's outlines, which a street file cannot make.
+- The mapped outline of 766643994 keeps a north end that has been taken down. `Streets.swift` shortens it, and the yard is drawn and open to ride there.
 - Fourteen small survey trees stood where the photographs show tractors, goods or bare yard. They are left out.
 - A long white shed east of 766644122 is newer than the map and is not drawn.
 
