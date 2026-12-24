@@ -17,11 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+      url: ${{ steps.again.outputs.page_url || steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: publish
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub sometimes cannot find an upload in the first seconds after it.
+      - if: steps.publish.outcome == 'failure'
+        run: sleep 20
+      - id: again
+        if: steps.publish.outcome == 'failure'
         uses: actions/deploy-pages@v4
