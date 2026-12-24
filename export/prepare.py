@@ -105,6 +105,9 @@ PLAIN = {
          "filter { (a:P,b:P)->Bool in\n            let level=abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5, wide=abs(a.x-b.x)>3\n"
          "            let end:Bool=left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4\n            return level && wide && end"),
     ],
+    # The optician belongs to the next building along the walk.
+    "Greyhound.swift": [("if i==0 {\n                    e.window", "if i<2 {\n                    e.window"),
+                        ("if i==0 {cafe(f,ground)} else {opticians(f,ground)}", "if i==0 {cafe(f,ground)} else {GreyhoundLane.beside(self,f)}")],
     "MarketSeats.swift": [
         ("let centre=base+d*(radius*scale)+w*(sample()-0.5)*0.073*scale+up*(h*scale)",
          "let slip:Double=(sample()-0.5)*0.073*scale, start:V=base+d*(radius*scale)\n                let centre:V=start+w*slip+up*(h*scale)"),
