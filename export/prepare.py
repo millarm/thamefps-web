@@ -89,7 +89,7 @@ PLAIN = {
         # Buildings, paving and signs that this repository adds or replaces.
         ("        if b.id==Leisure.id {leisureCentre(m);return}", "        if LocalStreets.draw(b,self) {return}\n        if b.id==Leisure.id {leisureCentre(m);return}"),
         ("            precondition(names==residential.probes.map(\\.name),\"Rebuild the housing atlas with bash build.sh --bake-homes\")\n", ""),
-        ("+parkHedges+","+ElmsPark.hedges(parkHedges)+ChinnorBridge.beds+"),
+        ("+parkHedges+","+ElmsPark.hedges(parkHedges)+TownHedges.plants+ChinnorBridge.beds+"),
         ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
         ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),

@@ -97,7 +97,7 @@ enum LocalStreets {
         }}
         northStreet(w)
         signs(w)
-        WenmanRoad.ground(w);ElmsPark.ground(w);YouensDrive.ground(w);Priestend.ground(w);GreyhoundLane.ground(w);ChinnorBridge.ground(w);MoreStreets.ground(w)
+        WenmanRoad.ground(w);ElmsPark.ground(w);TownHedges.ground(w);YouensDrive.ground(w);Priestend.ground(w);GreyhoundLane.ground(w);ChinnorBridge.ground(w);MoreStreets.ground(w)
     }
 
     // MARK: North Street: pavements reach the walls
