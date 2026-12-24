@@ -118,13 +118,15 @@ export class Bike {
     aim(first, a, mid); aim(second, mid, a.clone().addScaledVector(d, l));
   }
   pose(s, dt) {
-    // s: position, heading, slope, lean, steer, speed, pedalling
+    // s: position, heading, slope, lean, steer, speed, pedalling, tuck
     this.root.position.set(s.x, s.y, s.z); this.root.rotation.set(0, -s.heading, 0); this.root.rotateZ(s.slope);
     this.lean.rotation.x = s.lean; this.steer.rotation.set(0, -s.steer, 0);
     this.roll -= s.speed * dt / R; this.back.rotation.z = this.front.rotation.z = this.roll % (Math.PI * 2);
     this.angle -= s.pedal * dt; this.crank.rotation.z = this.angle;
     const bob = Math.sin(this.angle * 2) * 0.006 * Math.min(1, s.pedal / 4);
-    const hip = V(-0.29, 1.03 + bob, 0); this.torso.position.set(-0.30, 1.05 + bob, 0); this.torso.rotation.z = -0.27 - 0.10 * s.effort; this.torso.rotation.x = -s.lean * 0.25; this.head.rotation.y = -s.steer * 0.8; this.head.rotation.z = 0.22 + 0.10 * s.effort;
+    const tuck = s.tuck ?? 0, mix = (a, b) => a + (b - a) * tuck;
+    // Tucked, the back lies almost flat, the hands meet at the middle of the bars and the face still looks ahead.
+    const hip = V(mix(-0.29, -0.33), 1.03 + bob, 0); this.torso.position.set(mix(-0.30, -0.34), 1.05 + bob, 0); this.torso.rotation.z = mix(-0.27 - 0.10 * s.effort, -1.2); this.torso.rotation.x = -s.lean * 0.25; this.head.rotation.y = -s.steer * mix(0.8, 0.3); this.head.rotation.z = mix(0.22 + 0.10 * s.effort, 1.0);
     this.lean.updateMatrixWorld(); const inv = this.lean.matrixWorld.clone().invert();
     [1, -1].forEach((k, i) => {
       const t = this.angle + (k > 0 ? 0 : Math.PI), pedal = CRANK.clone().add(V(Math.cos(t) * 0.165, Math.sin(t) * 0.165, 0.13 * k));
@@ -134,9 +136,9 @@ export class Bike {
       this.pedals[i].position.copy(pedal);
       this.reach(L.thigh, L.shin, hip.clone().add(V(0.02, -0.02, 0.085 * k)), foot, 0.43, 0.43, V(1, 0.3, 0.12 * k));
       L.foot.position.copy(foot); L.foot.rotation.set(0, 0, tilt);
-      const hand = V(-0.225, 0.235, 0.283 * k).applyMatrix4(this.steer.matrixWorld).applyMatrix4(inv);
+      const hand = V(mix(-0.225, -0.035), mix(0.235, 0.245), mix(0.283, 0.075) * k).applyMatrix4(this.steer.matrixWorld).applyMatrix4(inv);
       const shoulder = V(0.0, 0.455, 0.175 * k).applyMatrix4(this.torso.matrix.compose(this.torso.position, this.torso.quaternion, this.torso.scale));
-      this.reach(this.arms[i].upper, this.arms[i].fore, shoulder, hand, 0.29, 0.285, V(-0.15, -1, 0.28 * k));
+      this.reach(this.arms[i].upper, this.arms[i].fore, shoulder, hand, 0.29, 0.285, V(-0.15, -1, mix(0.28, 0.45) * k));
     });
     this.root.updateMatrixWorld(true);
   }
