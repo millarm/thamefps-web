@@ -4,7 +4,11 @@ import simd
 /// The one place where the game's World calls this folder, with the ground,
 /// signs and furniture of Buttermarket and North Street.
 enum LocalStreets {
-    static func add(_ town:inout Town) {NorthStreet.add(&town);WenmanRoad.add(&town)}
+    static func add(_ town:inout Town) {
+        NorthStreet.add(&town);WenmanRoad.add(&town)
+        // A large block off Bell Lane that has been cleared away.
+        town.buildings.removeAll{$0.id==734240242}
+    }
     static func draw(_ b:Building,_ w:World)->Bool {Buttermarket.draw(b,w) || NorthStreet.draw(b,w) || WenmanRoad.draw(b,w) || YouensDrive.draw(b,w) || Priestend.draw(b,w) || GreyhoundLane.draw(b,w) || ChinnorBridge.draw(b,w) || MoreStreets.draw(b,w)}
 
     // MARK: Buttermarket: a narrow road between slabbed pavements

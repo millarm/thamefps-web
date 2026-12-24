@@ -110,7 +110,7 @@ final class Shell {
     }
     /// The surveyed roof and walls behind the part that is drawn here.
     func rear(_ depth:Double,_ wall:Int,_ tile:Int) {
-        guard let b=world.town.buildings.first(where:{$0.id==id}), let roof=world.roofs[id] else {return}
+        guard let b=(world.town.buildings+world.survey.buildings).first(where:{$0.id==id}), let roof=world.roofs[id] else {return}
         let datum=world.survey.height(b.points.reduce(P.zero,+)/Double(b.points.count))-base
         func d(_ p:V)->Double {dot(a-P(p.x,p.y),n)}
         let cut=roof.sectioned([depth],axis:d), p=cut.vertices.map{V($0.x,$0.z+roof.base+datum,$0.y)}
