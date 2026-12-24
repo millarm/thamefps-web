@@ -51,7 +51,7 @@ h1 { margin: 0; font: 400 clamp(96px, 21vw, 260px)/.8 "Libre Caslon Display", "B
   #mini { width: 112px; height: 112px; }
   #hud nav { max-width: calc(100% - 124px); }
   #hud nav button { padding: 0 13px; font-size: 15px; }
-  #seat, #turn { order: 2; }
+  #maps, #turn { display: none; }
 }
 @media (max-height: 480px) { h1 { font-size: 110px; } #note { margin-top: 14px; } #go { margin-top: 12px; min-height: 48px; } .title { padding-bottom: 12px; } }
 

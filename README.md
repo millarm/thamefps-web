@@ -1,0 +1,62 @@
+# Thame in a browser
+
+Fly over Thame, land on a bicycle and ride anywhere. It runs in any browser with WebGL 2, on a computer or a phone, with nothing to install.
+
+The town itself is the model from [millarm/thamefps](https://github.com/millarm/thamefps), the Mac game. This project only holds what the browser version needs.
+
+## Run it
+
+`site` is a complete static website. Serve that folder with any web server:
+
+    cd site && python3 -m http.server 8000
+
+Then open <http://localhost:8000>. To put it online, publish the `site` folder to any static host. There is no build step.
+
+## Ride
+
+| | Keyboard | Touch |
+| --- | --- | --- |
+| Pedal, brake, steer | W, S, A, D or the arrows | Drag on the left |
+| Faster | Shift | Faster |
+| Look around | Drag | Drag on the right |
+| Map and places | M | Press the small map |
+| Saddle view, bell, turn round, sound | V, B, R, N | Buttons |
+
+Gamepads work too: triggers to pedal and brake, sticks to steer and look.
+
+## How it fits together
+
+| Folder | What it does |
+| --- | --- |
+| `site` | The page. `js/town.js` streams the town, `js/shaders.js` draws its materials and light, `js/ride.js` moves the bike and `js/main.js` ties them together. |
+| `site/data` | The packed town, about 69 MB. The page loads about 15 MB to open, then fetches streets as the bike nears them. |
+| `export` | Compiles the Mac game's own scenery code on Linux, against small stand-ins for Apple's frameworks, and writes out every mesh. |
+| `pack` | Cuts that export into 80 m tiles with a full mesh, a layer of small parts, a simplified distant mesh, and foliage. |
+
+## Update the town
+
+After a change to the Mac game's model, on Linux with Swift 6, `libcairo2-dev`, Python 3 and Node 22:
+
+    npm install
+    export/build.sh ../thamefps /tmp/town
+    node pack/pack.mjs /tmp/town site/data /tmp/thame-export/app/Resources
+
+The first command after `npm install` takes about two minutes and needs 1.3 GB of space for the export. The Mac game's list of source functions changes over time, so `export/prepare.py` stops with a message when something it adjusts is no longer there.
+
+## What differs from the Mac game
+
+- Windows, cars and water reflect the sky and a simple line of buildings. The Mac game has 90 MB of baked street reflections, which would be too much to download.
+- Positions are rounded to 2 mm. Distant buildings are simplified to within about 20 cm.
+- Shop lettering uses similar open fonts, because the export runs without Apple's.
+- There is no combat, and no drone. It is only for travelling around.
+- The bicycle, its rider and the way it handles are invented for this version.
+
+## Sources
+
+The model's sources, and what in it is measured or estimated, are recorded in the [Mac game's README](https://github.com/millarm/thamefps#readme).
+
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/). The packed town in `site/data` is derived from it.
+- Contains Ordnance Survey data © Crown copyright and database right 2026.
+- Contains Environment Agency lidar, © Environment Agency copyright and/or database right.
+- Surface scans from [Poly Haven](https://polyhaven.com/license), CC0.
+- [three.js](https://threejs.org) and [meshoptimizer](https://meshoptimizer.org), MIT licence, in `site/lib`.

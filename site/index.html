@@ -26,14 +26,14 @@
   <p id="pace"><b id="speed">0</b> mph</p>
   <canvas id="mini" title="Open the map"></canvas>
   <nav>
-    <button id="maps">Map</button><button id="seat" aria-pressed="false">Ride in the saddle</button><button id="turn">Turn round</button><button id="bell">Bell</button><button id="hush">Sound off</button>
+    <button id="maps">Map</button><button id="seat" aria-pressed="false">Saddle view</button><button id="turn">Turn round</button><button id="bell">Bell</button><button id="hush">Sound off</button>
   </nav>
   <button id="fast">Faster</button>
   <div id="pad"><i id="knob"></i></div>
   <p id="hint">W or ↑ to pedal, S to brake, A and D to steer, Shift to go faster. Drag to look around. M opens the map.</p>
 </section>
 <section id="atlas" role="dialog" aria-label="Map of Thame" hidden>
-  <header><h2>Where to?</h2><p>Choose a place, or press anywhere on the map.</p><button id="close">Back to the bike</button></header>
+  <header><h2>Where to?</h2><p id="where" role="status">Choose a place, or press anywhere on the map.</p><button id="close">Back to the bike</button></header>
   <div id="stops"></div>
   <canvas id="chart"></canvas>
 </section>

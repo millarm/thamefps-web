@@ -30,6 +30,7 @@ async function begin() {
   catch (e) { console.error(e); return fail('Part of the town did not arrive. Check the connection, then reload the page.'); }
   const bike = new Bike(town), ride = new Ride(town), shadows = new Shadows(town), plan = new Plan(town, $('mini'), $('chart')), sound = new Sound();
   town.scene.add(bike.root);
+  const start = plan.roadside(-34, -13, -1.84); ride.place(start.x, start.z, start.yaw);
 
   const camera = new THREE.PerspectiveCamera(62, 1, 0.2, 7000), eye = new THREE.Vector3(), look = new THREE.Vector3();
   // The picture: scene in linear light, a soft glow, then the film curve.
@@ -91,10 +92,10 @@ async function begin() {
     const p = navigator.getGamepads?.()[0]; if (p) { const x = p.axes[0]; if (Math.abs(x) > 0.15) turn = x; const a = p.buttons[7]?.value ?? 0, b = p.buttons[6]?.value ?? 0; if (a > 0.05) go = a; if (b > 0.05) go = -1; quick ||= p.buttons[0]?.pressed; if (Math.abs(p.axes[2]) > 0.15) { orbit.yaw -= p.axes[2] * 0.04; orbit.at = performance.now() / 1000; } }
     return { go, turn, fast: quick };
   }
-  const swap = () => { first = !first; $('seat').setAttribute('aria-pressed', first); $('seat').textContent = first ? 'Ride behind' : 'Ride in the saddle'; orbit.yaw = orbit.pitch = 0; };
+  const swap = () => { first = !first; $('seat').setAttribute('aria-pressed', first); $('seat').textContent = first ? 'Chase view' : 'Saddle view'; orbit.yaw = orbit.pitch = 0; };
   const turnRound = () => { ride.heading += Math.PI; ride.speed = 0; };
   const hush = () => { muted = !muted; sound.mute(muted); $('hush').textContent = muted ? 'Sound on' : 'Sound off'; };
-  const chart = on => { $('atlas').hidden = !on; keys.clear(); if (on) { plan.open(ride); $('close').focus(); } else canvas.focus(); };
+  const chart = on => { $('atlas').hidden = !on; keys.clear(); if (on) { $('where').textContent = 'Choose a place, or press anywhere on the map.'; plan.open(ride); $('close').focus(); } else canvas.focus(); };
   $('mini').addEventListener('click', () => chart(true)); $('maps').addEventListener('click', () => chart(true)); $('close').addEventListener('click', () => chart(false));
   $('seat').addEventListener('click', swap); $('bell').addEventListener('click', () => sound.bell()); $('hush').addEventListener('click', hush); $('turn').addEventListener('click', turnRound);
   const big = $('chart'), grips = new Map(); let moved = 0, pinch = 0;
@@ -109,7 +110,11 @@ async function begin() {
   big.addEventListener('wheel', e => { e.preventDefault(); const b = big.getBoundingClientRect(), a = plan.at(e.clientX - b.left, e.clientY - b.top); plan.zoom = clamp(plan.zoom * Math.exp(-e.deltaY * 0.0015), 1, 9); const c = plan.at(e.clientX - b.left, e.clientY - b.top); plan.cx += a[0] - c[0]; plan.cz += a[1] - c[1]; plan.draw(ride); }, { passive: false });
   for (const s of [...town.map.stops].sort((a, b) => a.name.localeCompare(b.name))) { const b = document.createElement('button'); b.textContent = s.name; b.addEventListener('click', () => travel(s.x, s.y, s.yaw)); $('stops').append(b); }
   let veil = 0, going = null;
-  function travel(x, z, yaw = null) { chart(false); going = { x, z, yaw }; }
+  function travel(x, z, yaw = null) { 
+    const to = yaw === null ? plan.roadside(x, z) : { x, z, yaw }, spot = ride.free(to.x, to.z);
+    if (!town.clear(...spot)) { $('where').textContent = 'There is no road to ride there. Choose somewhere nearer the town.'; return; }
+    chart(false); going = to;
+  }
 
   /* The camera */
   const chase = { yaw: 0, dist: 4.1, y: null };
@@ -117,8 +122,8 @@ async function begin() {
     if (time - orbit.at > 2.2 && pointers.size === 0 && Math.abs(ride.speed) > 1) { orbit.yaw *= Math.exp(-dt * 2.2); orbit.pitch *= Math.exp(-dt * 2.2); }
     const h = ride.heading;
     if (first) {
-      const c = Math.cos(h), s = Math.sin(h), a = h - orbit.yaw - ride.steer * 0.25, p = -0.13 - orbit.pitch * 0.8 + ride.slope * 0.5;
-      eye.set(ride.x - c * 0.02 + s * -ride.lean * 0.9, ride.y + 1.66, ride.z - s * 0.02 + c * ride.lean * 0.9);
+      const c = Math.cos(h), s = Math.sin(h), a = h - orbit.yaw - ride.steer * 0.25, p = -0.34 - orbit.pitch * 0.8 + ride.slope * 0.5;
+      eye.set(ride.x - c * 0.26 + s * -ride.lean * 0.9, ride.y + 1.62, ride.z - s * 0.26 + c * ride.lean * 0.9);
       look.set(eye.x + Math.cos(a) * Math.cos(p), eye.y + Math.sin(p), eye.z + Math.sin(a) * Math.cos(p)); chase.yaw = h; chase.y = null; return;
     }
     let d = h - chase.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); chase.yaw += d * Math.min(1, dt * 3.4);

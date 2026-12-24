@@ -65,7 +65,7 @@ export class Bike {
     h.add(new THREE.BoxGeometry(0.21, 0.006, 0.25), wick, 0, new THREE.Matrix4().makeTranslation(0.175, 0.075, 0));
     // A loaf and some flowers from the market
     h.add(new THREE.CapsuleGeometry(0.032, 0.2, 4, 10), 0xc58a45, 0.05, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.3, 0, -0.5)).setPosition(0.13, 0.22, 0.07));
-    for (let i = 0; i < 11; i++) { const t = i * 2.4, q = V(0.2 + 0.055 * Math.cos(t) * Math.sqrt(i / 11), 0.33 + 0.03 * Math.sin(i * 3), -0.05 + 0.06 * Math.sin(t)); h.tube(V(0.2, 0.12, -0.04), q, 0.003, 0x3d6b2c, 0, undefined, 4).ball(q, 0.02, [0xe9c43a, 0xe7e2ee, 0xc9557a][i % 3]); }
+    for (let i = 0; i < 11; i++) { const t = i * 2.4, q = V(0.2 + 0.055 * Math.cos(t) * Math.sqrt(i / 11), 0.33 + 0.03 * Math.sin(i * 3), -0.05 + 0.06 * Math.sin(t)); h.tube(V(0.2, 0.12, -0.04), q, 0.003, 0x3d6b2c, 0, undefined, 4).ball(q, 0.014, [0xe9c43a, 0xe7e2ee, 0xc9557a][i % 3]); }
     h.add(...guard(at(FRONT), 0.2, 2.6));
     put(h, this.steer);
     // Wheels
@@ -136,7 +136,7 @@ export class Bike {
       L.foot.position.copy(foot); L.foot.rotation.set(0, 0, tilt);
       const hand = V(-0.225, 0.235, 0.283 * k).applyMatrix4(this.steer.matrixWorld).applyMatrix4(inv);
       const shoulder = V(0.0, 0.455, 0.175 * k).applyMatrix4(this.torso.matrix.compose(this.torso.position, this.torso.quaternion, this.torso.scale));
-      this.reach(this.arms[i].upper, this.arms[i].fore, shoulder, hand, 0.29, 0.285, V(-0.2, -1, 0.55 * k));
+      this.reach(this.arms[i].upper, this.arms[i].fore, shoulder, hand, 0.29, 0.285, V(-0.15, -1, 0.28 * k));
     });
     this.root.updateMatrixWorld(true);
   }

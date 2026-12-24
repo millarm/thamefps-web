@@ -26,6 +26,20 @@ export class Plan {
     }
     return best;
   }
+  /// Where to set the bike down for a press on the map: on the nearest road, on the left, facing along it.
+  roadside(x, z, facing = null) {
+    let best = { x, z, yaw: facing }, near = 90;
+    for (const r of this.town.map.roads) {
+      const p = r.p;
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i] / 10, az = p[i + 1] / 10, l = Math.hypot(p[i + 2] / 10 - ax, p[i + 3] / 10 - az); if (l < 0.5) continue;
+        let dx = p[i + 2] / 10 - ax, dz = p[i + 3] / 10 - az;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (l * l))), qx = ax + t * dx, qz = az + t * dz, d = Math.hypot(x - qx, z - qz);
+        if (d < near) { if (facing !== null && -Math.sin(facing) * dx - Math.cos(facing) * dz < 0) { dx = -dx; dz = -dz; } const off = r.w * 0.22; near = d; best = { x: qx + dz / l * off, z: qz - dx / l * off, yaw: Math.atan2(-dx, -dz) }; }
+      }
+    }
+    return best;
+  }
   arrow(c, x, y, heading, size) {
     c.save(); c.translate(x, y); c.rotate(heading); c.beginPath(); c.moveTo(size, 0); c.lineTo(-size * 0.75, size * 0.72); c.lineTo(-size * 0.4, 0); c.lineTo(-size * 0.75, -size * 0.72); c.closePath();
     c.fillStyle = '#123f33'; c.strokeStyle = '#fff'; c.lineWidth = size * 0.3; c.lineJoin = 'round'; c.stroke(); c.fill(); c.restore();
