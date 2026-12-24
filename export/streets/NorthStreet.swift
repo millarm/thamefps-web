@@ -40,9 +40,9 @@ enum NorthStreet {
         case 950078080:barberGroup(w,b.id)
         case 337187497:library(w,b.id)
         case 1038739070,1038739071,1038739072,1038739073,1038739069,1038739067,1038739066,1038739062,1038739061,1038739068,1038739060,1038739059,1038739056,1038739054:terrace(w,b.id)
-        case 1038748901:bullLane(w,b.id,P(138.1,-92.4),P(137.9,-87.7),0)
-        case 1038748902:bullLane(w,b.id,P(138.3,-97.1),P(138.1,-92.4),1)
-        case 1038748903:bullLane(w,b.id,P(137.9,-101.8),P(137.7,-97.1),2)
+        case 1038748901:bullLane(w,b.id)
+        case 1038748902:break   // Drawn with the first cottage.
+        case 1038748903:lowCottage(w,b.id)
         default:return false
         }
         return true
@@ -218,24 +218,46 @@ enum NorthStreet {
         cottage(s,c);s.done()
     }
 
-    // Brick cottages beside Bull Lane, with carved boards on small gables.
-    static func bullLane(_ world:World,_ id:Int,_ a:P,_ b:P,_ i:Int) {
-        let s=Shell(world,id,a,b), w=s.w, wall=0xa05039, pale=0xf0eee7, black=0x4d4748
+    // A brick pair on the corner of Bull Lane: a window bay each side of two
+    // doors, with carved boards on small gables. Fronts here run from south to
+    // north, because a shell stands to the left of its front line.
+    static func bullLane(_ world:World,_ id:Int) {
+        let corner=P(137.94,-87.69), s=Shell(world,id,corner,P(138.29,-97.06)), w=s.w, wall=0xa05039, pale=0xf0eee7, black=0x4d4748
         s.walls(4.95,7,wall);s.roof(4.95,7.2,7,slate,wall)
-        let door=i==1 ? 0.65:(i==0 ? 0.65:w-0.65), win=i==2 ? w*0.38:w*0.62
-        s.gable(win-0.95,win+0.95,4.75,6.35,3,slate,wall,boards:pale,fancy:true,z:0.03,over:0.28)
-        s.window(win,0.9,3.55,4.8,2,2,pale,z:0.05)
-        s.window(win,1.5,0.85,2.15,3,2,pale,z:0.03)
-        for (x,span,y) in [(win,0.9,4.86),(win,1.5,2.2)] {for k in 0..<7 {
+        for (x,wide,high) in [(1.6,1.0,1.35),(w/2,0.75,1.35),(w-1.6,1.0,1.35)] {
+            s.gable(x-0.95,x+0.95,4.75,6.35,3,slate,wall,boards:pale,fancy:true,z:0.03,over:0.28)
+            s.window(x,wide,4.85-high,4.85,2,2,pale,z:0.05)
+            arch(s,x,wide,4.9,black)
+        }
+        for x in [1.6,w-1.6] {s.window(x,1.5,0.85,2.15,3,2,pale,z:0.03);arch(s,x,1.5,2.2,black)}
+        for x in [w/2-0.75,w/2+0.75] {
+            s.door(x,0.88,2.15,0xf4f3ee,light:false,step:0.16)
+            s.gable(x-0.62,x+0.62,2.45,3.2,0.1,slate,pale,boards:pale,fancy:true,z:0.42,over:0.12)
+        }
+        s.plinth(0.35,0x34302f)
+        s.chimney(0.4,3.5,6.3,8.2,2,width:0.8);s.chimney(w*0.71,3.5,6.3,8.2,2,width:0.8)
+        for x in [0.5,3.05,w-3.05,w-0.05] {s.pipe(x,0,4.8)}
+        s.done()
+        // The street name is on the end wall, beside the lane.
+        let end=Shell(world,id,s.a+s.back*7,corner)
+        end.m.offset=s.base
+        end.f.box(end.w-0.55,0.02,0.8,0.03,2.2,2.37,0x25262a);end.f.sign("BULL LANE",0.66,0.09,0.045,2.285,0xf1f0ec,end.w-0.55)
+        end.done()
+    }
+    /// A shallow arch of alternating dark and pale bricks.
+    static func arch(_ s:Shell,_ x:Double,_ span:Double,_ y:Double,_ dark:Int) {
+        for k in 0..<7 {
             let t=(Double(k)+0.5)/7*2-1, h=y+(1-t*t)*0.16
-            s.face([s.f.pos(x+t*span*0.54-0.07,0.055,h),s.f.pos(x+t*span*0.54+0.07,0.055,h),s.f.pos(x+t*span*0.62+0.08,0.055,h+0.24),s.f.pos(x+t*span*0.62-0.08,0.055,h+0.24)],k%2==0 ? black:0xc18961,s.out)
-        }}
-        s.door(door,0.88,2.15,0xf4f3ee,light:false,step:0.16)
-        s.gable(door-0.62,door+0.62,2.45,3.2,0.1,slate,pale,boards:pale,fancy:true,z:0.42,over:0.12)
-        s.plinth(0.35,0x34302f);s.band(0,w,2.82,0.12,0xc18961,out:0.02)
-        if i != 1 {s.chimney(i==0 ? w-0.4:0.4,3.5,6.3,8.2,2,width:0.8)}
-        if i==0 {s.f.box(w-0.7,0.02,0.75,0.03,2.35,2.5,0xf1f0ec);s.f.sign("BULL LANE",0.6,0.09,0.045,2.42,0x222222,w-0.7)}
-        s.pipe(0.05,0,4.8);s.done()
+            s.face([s.f.pos(x+t*span*0.54-0.07,0.055,h),s.f.pos(x+t*span*0.54+0.07,0.055,h),s.f.pos(x+t*span*0.62+0.08,0.055,h+0.24),s.f.pos(x+t*span*0.62-0.08,0.055,h+0.24)],k%2==0 ? dark:0xc18961,s.out)
+        }
+    }
+    // The lower cottage at the north end of the pair. Its door is inferred.
+    static func lowCottage(_ world:World,_ id:Int) {
+        let s=Shell(world,id,P(137.69,-97.08),P(137.87,-101.76)), w=s.w, wall=0xa05039, pale=0xf0eee7
+        s.walls(4.55,6.7,wall);s.roof(4.55,6.6,6.7,slate,wall)
+        s.window(w*0.42,1.0,3.2,4.35,2,2,pale,head:.brick);s.window(w*0.42,1.2,0.9,2.15,3,2,pale,head:.brick)
+        s.door(w-0.75,0.88,2.15,0xf4f3ee,light:false,step:0.16)
+        s.plinth(0.35,0x34302f);s.pipe(w-0.1,0,4.4);s.done()
     }
 
     // The former Two Brewers: painted walls, old tiles and a tall end stack.
