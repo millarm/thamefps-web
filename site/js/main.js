@@ -123,11 +123,11 @@ async function begin() {
     const h = ride.heading;
     if (first) {
       const c = Math.cos(h), s = Math.sin(h), a = h - orbit.yaw - ride.steer * 0.25, p = -0.34 - orbit.pitch * 0.8 + ride.slope * 0.5;
-      eye.set(ride.x - c * 0.26 + s * -ride.lean * 0.9, ride.y + 1.62, ride.z - s * 0.26 + c * ride.lean * 0.9);
+      const ahead = -0.26 + 0.34 * ride.tuck; eye.set(ride.x + c * ahead + s * -ride.lean * 0.9, ride.y + 1.62 - 0.17 * ride.tuck, ride.z + s * ahead + c * ride.lean * 0.9);
       look.set(eye.x + Math.cos(a) * Math.cos(p), eye.y + Math.sin(p), eye.z + Math.sin(a) * Math.cos(p)); chase.yaw = h; chase.y = null; return;
     }
     let d = h - chase.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); chase.yaw += d * Math.min(1, dt * 3.4);
-    const a = chase.yaw - orbit.yaw, up = 0.20 + orbit.pitch, want = 3.9 + Math.abs(ride.speed) * 0.09;
+    const a = chase.yaw - orbit.yaw, up = 0.20 - 0.05 * ride.tuck + orbit.pitch, want = 3.9 + Math.abs(ride.speed) * 0.09;
     // Stay on the near side of walls, and on the same level of a bridge.
     const level = (x, z) => town.bridges.level(ride.deck, ride.x, ride.z, x, z), seen = r => { const x = ride.x - Math.cos(a) * r * Math.cos(up), z = ride.z - Math.sin(a) * r * Math.cos(up); return town.free(x, z, level(x, z)); };
     let room = want; for (let r = 0.6; r <= want; r += 0.3) if (!seen(r) && !seen(r + 0.4) && !seen(r + 0.8)) { room = Math.max(1.5, r - 0.3); break; }

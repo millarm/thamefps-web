@@ -66,7 +66,7 @@ final class Shell {
     }
     func ridgeTiles(_ a:V,_ b:V,_ tile:Int) {
         guard length(b-a)>0.3 else {return}
-        let count=max(1,Int(length(b-a)/0.45)), clay=tile==0x4e5056 || tile==0x514f57 ? 0x5a4a44:0x8f4f37
+        let count=max(1,Int(length(b-a)/0.45)), clay=tile==0x4e5056 || tile==0x514f57 || tile==Priestend.moss ? 0x5a4a44:tile==Priestend.slates ? 0x746d60:0x8f4f37
         for i in 0..<count {
             let s=a+(b-a)*(Double(i)/Double(count)), t=a+(b-a)*((Double(i)+0.93)/Double(count))
             f.rod(s,t,i%2==0 ? 0.1:0.105,clay,6)

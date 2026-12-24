@@ -5,7 +5,7 @@ export class Ride {
   place(x, z, yaw = null) {
     if (yaw !== null) this.heading = Math.atan2(-Math.cos(yaw), -Math.sin(yaw));
     this.settle(x, z);
-    this.speed = 0; this.steer = 0; this.lean = 0; this.slope = 0; this.pedal = 0; this.effort = 0; this.rest = 1; this.bump = 0; this.y = this.town.height(this.x, this.z, this.deck); this.fall = 0;
+    this.speed = 0; this.steer = 0; this.lean = 0; this.slope = 0; this.pedal = 0; this.effort = 0; this.tuck = 0; this.rest = 1; this.bump = 0; this.y = this.town.height(this.x, this.z, this.deck); this.fall = 0;
     this.travelled ??= 0;
   }
   /// Take the nearest free spot, on the level that the bike faces along.
@@ -55,6 +55,8 @@ export class Ride {
     if (ground < this.y - 0.25) { this.fall += 9.8 * dt; this.y = Math.max(ground, this.y - this.fall * dt); } else { this.fall = 0; this.y += (ground - this.y) * Math.min(1, dt * 16); }
     this.slope += (Math.atan(grade) - this.slope) * Math.min(1, dt * 9);
     const push = input.go > 0 && this.speed > -0.1; this.effort += ((push ? (input.fast ? 1 : 0.35) : 0) - this.effort) * Math.min(1, dt * 3);
+    // Low over the bars for as long as the rider asks for speed, unless braking or standing.
+    const low = input.fast && input.go >= 0 && (push || this.speed > 1.5); this.tuck += ((low ? 1 : 0) - this.tuck) * (1 - Math.exp(-dt * (low ? 5.5 : 4.5)));
     this.pedal += ((push ? Math.max(2.4, Math.min(input.fast ? 9.5 : 7, this.speed * 1.05)) : 0) - this.pedal) * Math.min(1, dt * 6);
     this.rest += ((Math.abs(this.speed) < 0.35 && !push ? 1 : 0) - this.rest) * Math.min(1, dt * 6);
   }
