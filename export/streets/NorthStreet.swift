@@ -122,7 +122,7 @@ enum NorthStreet {
         s.walls(5.2,6.5,white);s.rear(6.5,white,clay);s.roof(5.2,7.3,6.5,dark,white)
         for x in [w*0.17,w*0.5,w*0.83] {s.window(x,0.95,3.3,4.6,2,2)}
         s.window(w*0.13,1.05,0.95,2.3,4,4,head:.arch,trim:white);s.window(w*0.68,0.9,0.95,2.3,3,4,head:.arch,trim:white)
-        s.door(w*0.4,0.92,2.25,0x26404f,glazed:1.2,light:false);s.door(w*0.89,0.9,2.45,0x6a665c)
+        s.door(w*0.4,0.92,2.25,0x26404f,glazed:1.2,light:false,room:.home);s.door(w*0.89,0.9,2.45,0x6a665c)
         s.plinth(0.3,0x2f3033);s.chimney(w*0.42,3.2,6.7,8.6,3);s.pipe(w-0.05,0,5.1)
         s.f.panel(w*0.55,0.02,0.16,1.75,1.93,0x222222);s.f.sign("59",0.12,0.11,0.03,1.84,0xffffff,w*0.55)
         s.done()
@@ -279,7 +279,7 @@ enum NorthStreet {
             let x=i==0 ? w*0.64:w*0.36, d=i==0 ? 0.75:w-0.75
             s.gable(x-0.95,x+0.95,5.4,7.0,2.6,dark,wall,boards:0x4a3b33,z:0.03,over:0.22)
             s.window(x,1.0,3.75,5.2,2,2,head:.brick,trim:0xc18961,z:0.05);s.window(x,1.35,0.95,2.45,2,2,head:.brick,trim:0xc18961)
-            s.door(d,0.9,2.45,0xeae8e0,glazed:1.25);s.f.arch(d,0.06,2.45,0.45,0.16,0.18,0xc18961)
+            s.door(d,0.9,2.45,0xeae8e0,glazed:1.25,room:.home);s.f.arch(d,0.06,2.45,0.45,0.16,0.18,0xc18961)
             s.f.sign(i==0 ? "51":"52",0.17,0.13,0.05,2.0,0x222222,d)
             s.band(0,w,3.05,0.14,0xc18961,out:0.03);s.plinth(0.35,0x5a4a44)
             if i==1 {s.chimney(0,deep/2,8.0,10.2,4,width:1.3)}

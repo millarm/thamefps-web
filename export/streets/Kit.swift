@@ -206,7 +206,7 @@ final class Shell {
         pane(f,probe,x,width-0.2,low,high,cols,rows,frame,0.015-set)
         f.box(x,0.05-set,width-0.05,0.12,low-0.07,low,frame)
     }
-    func door(_ x:Double,_ width:Double,_ high:Double,_ tint:Int,_ frame:Int=0xeeeae0,glazed:Double?=nil,light over:Bool=true,z:Double=0,step:Double=0.0) {
+    func door(_ x:Double,_ width:Double,_ high:Double,_ tint:Int,_ frame:Int=0xeeeae0,glazed:Double?=nil,light over:Bool=true,z:Double=0,step:Double=0.0,room:WindowDisplay = .reception) {
         let head=over ? high-0.42:high
         f.panel(x,z+0.012,width+0.02,-0.4,high,0x1c1b1d)
         for s in [-1.0,1] {f.box(x+s*(width/2+0.045),z+0.04,0.09,0.11,-0.4,high+0.07,frame)}
@@ -214,7 +214,7 @@ final class Shell {
         if over {f.box(x,z+0.04,width,0.08,head,head+0.06,frame);light(f,probe,x,width-0.06,head+0.08,high-0.02,z+0.03,.home)}
         f.panel(x,z+0.03,width-0.02,step+0.02,head,tint)
         if let glazed {
-            light(f,probe,x,width-0.26,glazed,head-0.12,z+0.045,.reception)
+            light(f,probe,x,width-0.26,glazed,head-0.12,z+0.045,room)
             f.box(x,z+0.05,width-0.22,0.03,glazed-0.05,glazed,tint)
             f.box(x,z+0.04,width-0.25,0.02,step+0.2,glazed-0.17,shade(tint,0.86))
         } else {

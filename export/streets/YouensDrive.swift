@@ -251,12 +251,12 @@ enum YouensDrive {
             let f=s.f, c=x+side*1.1, d=0.85
             f.box(c,d/2,1.05,d,-0.7,2.3,wall)
             s.casement(c,0.5,1.15,2.05,1,1,2,white,z:d+0.015,sill:0x98533d)
-            s.door(x,0.92,2.08,paint(),white,glazed:1.25,light:false)
+            s.door(x,0.92,2.08,paint(),white,glazed:1.25,light:false,room:.home)
             lean(s,min(x-side*0.62,c+side*0.58),max(x-side*0.62,c+side*0.58),d+0.12,2.36,2.95,brackets:[x-side*0.56])
         }
         /// A flat lead canopy on two small brackets.
         func canopy(_ s:Shell,_ x:Double) {
-            s.door(x,0.92,2.08,paint(),white,glazed:1.25,light:false)
+            s.door(x,0.92,2.08,paint(),white,glazed:1.25,light:false,room:.home)
             s.f.box(x,0.34,1.5,0.68,2.32,2.42,white);s.f.box(x,0.34,1.56,0.74,2.42,2.47,0x7c858c)
             for k in [-0.62,0.62] {s.f.rod(s.f.pos(x+k,0.03,1.98),s.f.pos(x+k,0.5,2.32),0.03,white,6)}
         }
@@ -336,7 +336,7 @@ enum YouensDrive {
             if paving {return}
             let s=block(x0,x1,z0,z1,eave,peak)
             for x in g {garage(s,x)}
-            for x in d {s.door(x,0.92,2.08,paint(),white,glazed:1.25,light:false)}
+            for x in d {s.door(x,0.92,2.08,paint(),white,glazed:1.25,light:false,room:.home)}
             lean(s,-0.12,w+0.12,1.0,2.42,3.08)
             for h in [-1.0,1.0] {
                 for x in [1.3,w/2-1.35] {upper(s,w/2+h*x,1.1,eave)}
@@ -369,7 +369,7 @@ enum YouensDrive {
                 s.casement(x,1.86,0.92,2.2,3,1,2,white,z:d+0.02)
                 lean(s,k<0 ? -0.15:c+1.15,k<0 ? c-1.15:w+0.15,0.85,2.4,2.98)
             }
-            s.door(c,0.95,2.1,0x232427,white,glazed:0.9,light:false)
+            s.door(c,0.95,2.1,0x232427,white,glazed:0.9,light:false,room:.home)
             for k in [-1.0,1.0] {f.box(c+k*1.0,0.42,0.3,0.84,-0.7,2.4,wall)}
             f.panel(c,0.9,2.3,2.32,2.44,white)
             s.gable(c-1.2,c+1.2,2.4,3.25,0.1,tile,slate,boards:white,z:0.88,over:0.12)
@@ -386,7 +386,7 @@ enum YouensDrive {
             let s=block(x0,x1,z0,z1,eave,peak,gables:[g])
             upper(s,(g.0+g.1)/2,1.35,eave+0.12,0.03);lower(s,(g.0+g.1)/2,1.75,0.03)
             upper(s,c,1.15,eave);upper(s,d+(left ? 0.1:-0.1),0.7,eave)
-            s.door(d,0.92,2.08,paint(),white,glazed:1.25,light:false);garage(s,c)
+            s.door(d,0.92,2.08,paint(),white,glazed:1.25,light:false,room:.home);garage(s,c)
             lean(s,left ? 3.7:-0.12,left ? w+0.12:w-3.7,0.9,2.4,3.0)
             s.done();rear(x0,x1,z1,eave)
             end(x0,z0,z1,false,eave);end(x1,z0,z1,true,eave)
