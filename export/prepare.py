@@ -86,6 +86,11 @@ PLAIN = {
         ("rowShop?.paint ?? upperRow?.paint ?? upperNorth?.paint ?? (home ?? homes[origin])?.brick(origin) ?? (office ? 0xe1c296:flats ? 0xd4b68b:factory ? 0x985a43:retail ? "
          "[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d][origin%6] : [0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861][origin%6])", "given ?? usual"),
         ("let roof=Areas.colour", "let roof:Int=Areas.colour"),
+        # Buildings, paving and signs that this repository adds or replaces.
+        ("        if b.id==Leisure.id {leisureCentre(m);return}", "        if LocalStreets.draw(b,self) {return}\n        if b.id==Leisure.id {leisureCentre(m);return}"),
+        ("            precondition(names==residential.probes.map(\\.name),\"Rebuild the housing atlas with bash build.sh --bake-homes\")\n", ""),
+        ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
+        ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
     ],
     "ChinnorArea.swift": [
         ("filter { a,b in\n            abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5 && abs(a.x-b.x)>3 && (left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4)",
@@ -99,6 +104,9 @@ PLAIN = {
          "let out:Double=side*(0.039+0.054*sample()), lift:Double=(sample()-0.57)*0.103\n                    let reachOut:V=w*out+d*0.045+up*lift\n"
          "                    let tip:V=centre+reachOut*scale"),
     ],
+    # The reflection picture has no cells for the added fronts. The web page mirrors the sky instead.
+    "HouseWindows.swift": [("precondition(texture.width==72*96 && texture.height==((probes+23)/24)*96)", "precondition(texture.width==72*96)")],
+    "Glazing.swift": [("precondition(img.width==6144 && img.height==((probes.count+3)/4)*512)", "precondition(img.width==6144)")],
     "Paving.swift": [("private var nodes=[Pelican.Lamp", "var nodes=[Pelican.Lamp")],
     # sin and cos differ in the last digit from the Mac that baked the reflections.
     "Vehicles.swift": [("(try? JSONDecoder().decode([V].self,from:data))==probes",
@@ -144,6 +152,9 @@ out.mkdir(parents=True, exist_ok=True)
 for f in sorted(root.glob("*.swift")):
     if f.stem not in SKIP:
         put(f.name, plain(f.name, unplay(strip(f.read_text()))))
+
+for f in sorted((pathlib.Path(__file__).parent / "streets").glob("*.swift")):
+    put(f.name, f.read_text())
 
 put("GameStandIns.swift", """import AppleShim
 import Foundation

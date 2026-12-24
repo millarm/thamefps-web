@@ -177,7 +177,7 @@ void main() {
   float fade = 1.0 - smoothstep(9.0, 40.0, detailDist);
   vec2 flatUV = an.y > 0.8 ? p.xz : vec2(an.x > an.z ? p.z : p.x, p.y);
   float grit = grainCell(flatUV * 48.0, foot * 48.0, vec2(12.9898, 78.233), 4375.5453);
-  col *= 1.0 + fade * (grit - 0.5) * 0.24;
+  col *= 1.0 + fade * (grit - 0.5) * (an.y > 0.8 ? 0.24 : 0.06);
 #else
   float fade = 0.0, grit = 0.5;
 #endif
@@ -531,12 +531,12 @@ flat in float vWidth, vRoom;
 out vec4 outColour;
 void main() {
   vec3 N = normalize(vNormal), V = normalize(vP - uEye), T = vec3(N.z, 0, -N.x), R = reflect(V, N);
-  float dist = distance(vP, uEye), variant = floor(vRoom + 0.5), slot = floor(variant / 113.0);
-  variant -= slot * 113.0;
-  float shop = slot >= 640.0 ? floor(slot / 128.0) : 0.0; slot -= shop * 128.0;
-  bool door = slot >= 512.0; if (door) slot -= 512.0;
-  bool pub = slot >= 256.0; if (pub) slot -= 256.0;
-  bool office = slot >= 128.0; if (office) slot -= 128.0;
+  float dist = distance(vP, uEye), variant = floor(vRoom + 0.5), use = floor(variant / 4096.0);
+  variant -= use * 4096.0;
+  float slot = floor(variant / 32.0);
+  variant -= slot * 32.0;
+  float shop = use >= 5.0 ? use : 0.0;
+  bool door = use == 4.0, pub = use == 2.0 || use == 3.0, office = use == 1.0 || use == 3.0;
   float width = vWidth, seed = fract(variant * 0.618034), warm = fract(variant * 0.392739);
   vec2 size = vec2(width, slot > 0.0 ? slot * 0.05 : 1.22), point = (vAt - 0.5) * size;
   float facing = sat(-dot(V, N));
@@ -599,6 +599,18 @@ void main() {
         else if (abs(uv.x - 0.5) < 0.405 && uv.y < 0.62 + 0.28 * dye) room = mix(vec3(0.035, 0.095, 0.14), vec3(0.56, 0.32, 0.18), dye) * (0.65 + 0.34 * sin(uv.x * PI));
       }
     }
+    // Goods stand on a lit shelf close behind the glass.
+    if ((shop == 5.0 || shop == 7.0) && t > 0.3) {
+      vec2 near = point + slope * 0.3; float sill = -size.y * 0.5 + 0.16, pitch = 0.27 + 0.13 * warm, cell = near.x / pitch + seed;
+      float pick = fract(sin(floor(cell) * 12.9898 + variant) * 43758.5453), tall = 0.13 + 0.42 * pick * pick, h = (near.y - sill) / tall, dx = abs(fract(cell) - 0.5);
+      float shape = pick < 0.35 ? 0.33 : pick < 0.7 ? 0.17 + 0.16 * sin(clamp(h, 0.0, 1.0) * PI) : 0.36 * (1.0 - 0.75 * clamp(h, 0.0, 1.0));
+      if (h > 0.0 && h < 1.0 && dx < shape && pick > 0.12) {
+        vec3 dye = pick < 0.3 ? vec3(0.50, 0.46, 0.38) : pick < 0.45 ? vec3(0.42, 0.13, 0.09) : pick < 0.6 ? vec3(0.09, 0.19, 0.26) : pick < 0.8 ? vec3(0.44, 0.31, 0.14) : vec3(0.13, 0.23, 0.12);
+        room = dye * (0.62 + 0.5 * (0.5 + (fract(cell) - 0.5) / max(shape, 0.05) * 0.5));
+      } else if (near.y < sill) room = vec3(0.30, 0.26, 0.20);
+    }
+    float spot = 0.5 + 0.5 * cos((point.x + slope.x * 0.5) * 5.2 + seed * 6.0);
+    room *= 1.45 + 0.75 * spot * smoothstep(-0.9, 0.9, point.y);
   } else if (office) {
     vec2 ceiling = abs(fract(hit / vec2(1.2, 0.6)) - 0.5);
     room = vec3(0.026, 0.036, 0.048);
@@ -616,6 +628,7 @@ void main() {
   float open = smoothstep(0.30, 0.52, street.b) * smoothstep(-0.02, 0.10, street.b - street.r), towards = sat(dot(R, L));
   street += open * (vec3(0.34, 0.20, 0.07) * pow(towards, 8.0) + vec3(1.5, 1.02, 0.55) * pow(towards, 64.0) + vec3(22.0, 17.0, 10.0) * pow(towards, 512.0));
   float fresnel = 0.198 + 0.60 * pow(1.0 - facing, 3.8);
+  if (shop > 0.0) fresnel = 0.085 + 0.66 * pow(1.0 - facing, 3.8);
   if (door) { room = mix(vec3(0.049, 0.076, 0.082), vec3(0.139, 0.125, 0.096), warm) * (0.78 + 0.22 * vAt.y); street = around(R, 5.0); }
   vec3 colour = room * vec3(0.78, 0.88, 0.91) * (1.0 - fresnel) + street * vec3(0.73, 0.91, 1.0) * fresnel;
   if (slot > 0.0) colour *= 0.89 * (0.66 + 0.34 * smoothstep(0.0, 0.073, min(edge.x, edge.y)));

@@ -51,6 +51,13 @@ The first command after `npm install` takes about two minutes and needs 1.3 GB o
 - There is no combat, and no drone. It is only for travelling around.
 - The bicycle, its rider and the way it handles are invented for this version.
 
+## Streets rebuilt here
+
+`export/streets` replaces some of the Mac game's generated fronts before the export. Heights come from the lidar roofs that the game already uses. Lettering, colours and opening sizes are read by eye from photographs, so treat them as approximate.
+
+- **Buttermarket.** Twenty fronts, following photographs except Nos 4, 5 and 19 and the back of No. 20, which are inferred. The road width, pavements, yellow lines, lamps and signs are placed by eye. Shops change, and the photographs come from different years.
+- **North Street.** Zen, Timpson, the barber's, the former Two Brewers with its two neighbours, No. 59 and the three cottages by Bull Lane follow photographs or listing texts. About 45 m of the east side is missing from OpenStreetMap. Its outline comes from OS OpenMap Local and its houses are inferred. So are the library front and the rest of the west terrace.
+
 ## Sources
 
 The model's sources, and what in it is measured or estimated, are recorded in the [Mac game's README](https://github.com/millarm/thamefps#readme).
@@ -59,4 +66,5 @@ The model's sources, and what in it is measured or estimated, are recorded in th
 - Contains Ordnance Survey data © Crown copyright and database right 2026.
 - Contains Environment Agency lidar, © Environment Agency copyright and/or database right.
 - Surface scans from [Poly Haven](https://polyhaven.com/license), CC0.
+- Geograph photographs, used as references only and not included here, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): David Lally [1146718](https://www.geograph.org.uk/photo/1146718), [1146727](https://www.geograph.org.uk/photo/1146727), [1146731](https://www.geograph.org.uk/photo/1146731), [1146737](https://www.geograph.org.uk/photo/1146737); Steve Daniels [1414299](https://www.geograph.org.uk/photo/1414299); Gordon Griffiths [1670262](https://www.geograph.org.uk/photo/1670262); Des Blenkinsopp [3329443](https://www.geograph.org.uk/photo/3329443), [3738428](https://www.geograph.org.uk/photo/3738428); Roger Templeman [3690236](https://www.geograph.org.uk/photo/3690236), [3691771](https://www.geograph.org.uk/photo/3691771); John Lord [3877450](https://www.geograph.org.uk/photo/3877450); Bill Nicholls [3921934](https://www.geograph.org.uk/photo/3921934), [3924925](https://www.geograph.org.uk/photo/3924925), [3924929](https://www.geograph.org.uk/photo/3924929), [3924937](https://www.geograph.org.uk/photo/3924937), [3924941](https://www.geograph.org.uk/photo/3924941); P L Chadwick [5612270](https://www.geograph.org.uk/photo/5612270), [5617880](https://www.geograph.org.uk/photo/5617880).
 - [three.js](https://threejs.org) and [meshoptimizer](https://meshoptimizer.org), MIT licence, in `site/lib`.

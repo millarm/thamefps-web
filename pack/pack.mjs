@@ -154,6 +154,12 @@ export function encode(vertices, index) {
   const ib = MeshoptEncoder.encodeIndexBuffer(new Uint8Array(ix.buffer), ix.length, 4);
   return { v: unique, i: ix.length, vb, ib };
 }
+// The export numbers rooms as seed (113), height in 5 cm steps (128) and use (16).
+// Fewer seeds let all three fit in 16 bits.
+function roomCode(v) {
+  const slot = Math.floor(v / 113);
+  return (v % 113) % 32 + 32 * (slot % 128) + 4096 * Math.min(15, Math.floor(slot / 128));
+}
 function records(list, stride) {
   // Foliage and windows are plain records. Sorting along a curve keeps them small.
   if (!list.length) return null;
@@ -240,7 +246,7 @@ async function work({ from, share, palette }) {
           const o = k * 8, variant = Math.floor(v[j + 10] / 16), n = octahedral(v[j + 3], v[j + 4], v[j + 5]);
           b[o] = clamp16((v[j] + m[12] - t.x) * UNIT); b[o + 1] = clamp16((v[j + 1] + m[13]) * UNIT); b[o + 2] = clamp16((v[j + 2] + m[14] - t.z) * UNIT);
           b[o + 3] = v[j + 8] * 3 * 1000; b[o + 4] = v[j + 6] * 16384; b[o + 5] = v[j + 7] * 16384;
-          new Uint16Array(b.buffer)[o + 6] = Math.min(65535, variant); b[o + 7] = n[0] & 255 | (n[1] & 255) << 8;
+          new Uint16Array(b.buffer)[o + 6] = roomCode(variant); b[o + 7] = n[0] & 255 | (n[1] & 255) << 8;
         });
         t.windows.push({ p, b });
       }
