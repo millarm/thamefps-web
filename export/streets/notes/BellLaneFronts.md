@@ -25,7 +25,7 @@ Drawn by `BellLaneFronts.swift`. Positions start from the mapped outlines and th
 
 ## Removed
 
-- **734240242**, a block of 2,800 m2 north of Lashlake House. Esri World Imagery shows only bare and grassed ground there, so nothing is drawn or blocked. Gravel tracks follow that image. The small map still fills the old outline, because its list of buildings is read straight from the town file and no street function can change that.
+- **734240242**, a block of 2,800 m2 north of Lashlake House. Esri World Imagery shows only bare and grassed ground there, so nothing is drawn or blocked. Gravel tracks follow that image. `Streets.swift` leaves the outline out of the town, so the small map shows open ground too.
 
 ## Corrected from the review
 
