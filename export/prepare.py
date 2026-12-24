@@ -91,6 +91,8 @@ PLAIN = {
         ("            precondition(names==residential.probes.map(\\.name),\"Rebuild the housing atlas with bash build.sh --bake-homes\")\n", ""),
         ("+parkHedges+","+ElmsPark.hedges(parkHedges)+"),
         ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
+        ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
+        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n"),
         ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
     ],
     "ChinnorArea.swift": [
@@ -109,9 +111,9 @@ PLAIN = {
     "HouseWindows.swift": [("precondition(texture.width==72*96 && texture.height==((probes+23)/24)*96)", "precondition(texture.width==72*96)")],
     "Glazing.swift": [("precondition(img.width==6144 && img.height==((probes.count+3)/4)*512)", "precondition(img.width==6144)")],
     "Paving.swift": [("private var nodes=[Pelican.Lamp", "var nodes=[Pelican.Lamp")],
-    # sin and cos differ in the last digit from the Mac that baked the reflections.
-    "Vehicles.swift": [("(try? JSONDecoder().decode([V].self,from:data))==probes",
-                        "(try? JSONDecoder().decode([V].self,from:data)).map{$0.count==probes.count && zip($0,probes).allSatisfy{distance($0,$1)<0.00001}}==true")],
+    # The added cars have no cells in the reflection picture, which the web page does not use.
+    "Vehicles.swift": [("precondition((try? JSONDecoder().decode([V].self,from:data))==probes,\"Rebuild vehicle reflections with bash build.sh --bake-cars\")", "_=data"),
+                       ("precondition(atlas.width==columns*6*size && atlas.height==rows*size)", "precondition(atlas.width==columns*6*size)")],
     "Deli.swift": [("PKey(floor($0/8))", "PKey(simdFloor($0/8))")],
     "Street.swift": [("text(name,q.x-width/2+8,q.y-40,22,teal)", "text(name,Double(q.x)-width/2+8,Double(q.y)-40,22,teal)")],
 }
