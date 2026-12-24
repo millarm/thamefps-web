@@ -94,6 +94,10 @@ PLAIN = {
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
         ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n"),
         ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        homes=fronts\n"),
+        ("        for site in Outer.local.sites {fronts", "        Priestend.clear(&fronts)\n        for site in Outer.local.sites {fronts"),
+        ("        Oxford.fit(&mapped,&fitted)\n", "        Oxford.fit(&mapped,&fitted)\n        Priestend.fit(&localSurvey)\n"),
+        # The deeper stone of The Prebendal's gatehouse and lodge.
+        ("        case 0xb6a993,0xc39d69,0xa98b65:", "        case 0xb6a993,0xc39d69,0xa98b65,0xc9994f,0xb5945f:"),
         ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
     ],
     "ChinnorArea.swift": [
