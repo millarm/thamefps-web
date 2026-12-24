@@ -1,6 +1,7 @@
 // Streams the packed town and draws the right level of detail around the eye.
 import * as THREE from '../lib/three.module.min.js';
 import * as S from './shaders.js';
+import { Bridges } from './bridges.js';
 
 const GLSL = THREE.GLSL3;
 const inflate = async r => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
@@ -151,14 +152,17 @@ export class Town {
   readGround(h, w) {
     const g = this.map.heights, d = new Int16Array(h.buffer, h.byteOffset, h.byteLength / 2), out = new Int16Array(d.length);
     for (let i = 0; i < d.length; i++) out[i] = i % g.width ? d[i] + out[i - 1] : i ? d[i] + out[i - g.width] : d[i];
-    this.heights = out; this.walk = w;
+    this.heights = out; this.walk = w; this.bridges = new Bridges(this.map.bridges);
   }
-  height(x, z) {
+  /// Height of the ground, or of a bridge for someone on its deck.
+  height(x, z, deck = null) { return this.bridges.height(deck, x, z, (x, z) => this.ground(x, z)) ?? this.ground(x, z); }
+  ground(x, z) {
     const g = this.map.heights, u = Math.max(0, Math.min(g.width - 1.001, x - g.x)), v = Math.max(0, Math.min(g.height - 1.001, z - g.y));
     const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * g.width + i, h = this.heights;
     return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + g.width] * (1 - a) + h[k + g.width + 1] * a) * b) / 100;
   }
-  /// Whether a person fits here.
+  /// Whether a person fits here, on the deck of a bridge or on the ground.
+  free(x, z, deck = null) { return this.clear(x, z) && this.bridges.fits(deck, x, z); }
   clear(x, z) {
     const g = this.map.walk, i = Math.round((x - g.x) / g.step), j = Math.round((z - g.y) / g.step);
     if (i < 0 || j < 0 || i >= g.width || j >= g.height) return false;

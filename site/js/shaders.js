@@ -292,7 +292,7 @@ void main() {
       bump = fade * mix(vec3(r.x, -r.y, 0), vec3(0, -r.y, r.x), w) * 0.85;
       col = mix(col, scan * vec3(0.68, 0.71, 0.63), fade);
     }
-  } else if (N.y > 0.7) {                                                     // the ground
+  } else if (N.y > 0.7 || mat == 1) {                                         // the ground, with grass on steep banks too
     float strength = 1.0 - smoothstep(18.0, 56.0, detailDist);
     float blotch = sin(p.x * 0.51 + sin(p.z * 0.83)) * cos(p.z * 0.38 + sin(p.x * 1.52));
     if (mat == 1) {                                                           // grass

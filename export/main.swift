@@ -181,14 +181,23 @@ say("Ground heights")
 
 struct RoadLine:Encodable {let name:String, points:[P], width:Double}
 struct Stop:Encodable {let name:String, x,y,yaw:Double}
-struct Bridge:Encodable {let deck:[[Double]]}
+/// A road over another way. Heights are above the town's datum.
+struct Bridge:Encodable {
+    let x,z:Double, road,trail:[Double], north,south,half,path,middle,radius,deck,surface,kerb,spring,crown:Double
+    init(_ b:RoadBridge) {
+        let datum=world.survey.datum
+        x=b.origin.x;z=b.origin.y;road=[b.road.x,b.road.y];trail=[b.trail.x,b.trail.y]
+        north=b.north;south=b.south;half=b.half;path=b.half-b.kerb;middle=b.middle;radius=b.radius
+        deck=b.deck-datum;surface=0.05;kerb=Streets.raised;spring=b.spring-datum;crown=b.crown-datum
+    }
+}
 struct Scene:Encodable {
     let meshes:[Mesh], looks:[Look], items:[Item], labels:[Label], heights:HeightGrid
-    let roads:[RoadLine], stops:[Stop], boundary:[P], greens:[[P]], buildings:[[P]], streams:[[P]]
+    let bridges:[Bridge], roads:[RoadLine], stops:[Stop], boundary:[P], greens:[[P]], buildings:[[P]], streams:[[P]]
     let glass,windows:[[Double]], motors:[Motor], bodies:[Body]
 }
 let scene=Scene(meshes:meshes,looks:looks,items:items,labels:labels,heights:grid,
-    roads:world.town.roads.map{RoadLine(name:$0.name,points:$0.points,width:$0.width)},
+    bridges:[RoadBridge.chinnor,.parkRoad].map(Bridge.init),roads:world.town.roads.map{RoadLine(name:$0.name,points:$0.points,width:$0.width)},
     stops:viewpoints.map{Stop(name:$0.name,x:$0.p.x,y:$0.p.y,yaw:$0.yaw)},
     boundary:world.town.boundary,greens:world.town.greens,buildings:(world.town.buildings+world.survey.buildings).map(\.points),streams:world.town.streams,
     glass:world.glazing.probes.map{[$0.centre.x,$0.centre.y,$0.centre.z]},windows:world.residential.probes.map{[$0.centre.x,$0.centre.y,$0.centre.z]},motors:motors,bodies:bodies)
