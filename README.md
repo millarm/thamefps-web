@@ -29,7 +29,7 @@ Gamepads work too: triggers to pedal and brake, sticks to steer and look.
 | Folder | What it does |
 | --- | --- |
 | `site` | The page. `js/town.js` streams the town, `js/shaders.js` draws its materials and light, `js/ride.js` moves the bike, `js/bridges.js` keeps it on the right level where a road crosses the Phoenix Trail and `js/main.js` ties them together. |
-| `site/data` | The packed town, about 69 MB. The page loads about 15 MB to open, then fetches streets as the bike nears them. |
+| `site/data` | The packed town, about 80 MB. The page loads about 15 MB to open, then fetches streets as the bike nears them. |
 | `export` | Compiles the Mac game's own scenery code on Linux, against small stand-ins for Apple's frameworks, and writes out every mesh. |
 | `pack` | Cuts that export into 80 m tiles with a full mesh, a layer of small parts, a simplified distant mesh, and foliage. |
 
