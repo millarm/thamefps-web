@@ -8,7 +8,7 @@ import simd
 /// In each front x runs from the left end as seen from the road, which is the
 /// east end, and d runs back into the building.
 enum HighStreetSouth {
-    static let cottage=152495481, timbered=152495551, shop=152495923, carriage=152496086, agents=152496173, dental=152496203, chequered=152497299
+    static let cottage=152495481, timbered=152495551, shop=152495923, carriage=152496086, agents=152496173, dental=152496203, chequered=152497299, starbank=BellLane.house
     static let joinery=0xeeeae0, black=0x26262a, cream=0xeedbc0, white=0xeee9df, paint=0xe8e5da
     static let clay=0x6c463a, mossy=0x5b4a3c, orange=0x854d3d, slate=0x4e5056
     static let red=0x9f4f37, deep=0x98533d, grey=0x947968, stone=0xc9baa0, blue=0x27347a, oak=0x33302d
@@ -22,6 +22,7 @@ enum HighStreetSouth {
         case agents:threeStorey(w)
         case dental:twinGables(w)
         case chequered:georgian(w)
+        case starbank:rendered(w,b)
         default:return false
         }
         return true
@@ -276,6 +277,42 @@ enum HighStreetSouth {
         f.box(c,0.05,1.7,0.12,-0.4,2.6,joinery);f.box(c,0.14,1.95,0.34,2.6,2.74,joinery)
         s.door(c,0.95,2.45,black,joinery,z:0.12,step:0.16)
         s.pipe(W-0.12,0,8.2);s.plinth(0.3,0x7d6a5c);s.done()
+    }
+
+    // MARK: The rendered house beside the cottage
+
+    /// The Mac game's own front, with rendered walls in place of brick ones.
+    static func rendered(_ w:World,_ b:Building) {
+        let p=b.points, centre=p.reduce(P.zero,+)/Double(p.count), ground=w.survey.height(centre), h=w.wallHeight(b)
+        let m=w.tile(centre), stucco=0xe6dac4, stone=0xefe6d5
+        m.offset=ground
+        w.roofs[b.id]?.draw(m,h,0x74767a,stucco)
+        _=w.bellFront(b,m,p[0],p[5],h)
+        for (a,c) in GreyhoundLane.sides(p) where !([p[0],p[5]].contains(a) && [p[0],p[5]].contains(c)) {m.wall(a,c,-0.7,h+0.12,stucco)}
+        m.offset=0
+        func level(_ a:P,_ c:P)->Shell {Shell(w,b.id,a,c,rise:ground-w.survey.height((a+c)/2))}
+        func framed(_ s:Shell,_ x:Double,_ low:Double,_ high:Double,_ rows:Int) {
+            s.window(x,1.0,low,high,3,rows,stone,head:.trim,trim:stone)
+        }
+        // Towards the cottage: three real windows, a blind one and a blind roundel.
+        let s=level(p[1],p[0]), f=s.f, W=s.w, blind=3.6, real=7.4
+        for (y,d) in [(h-0.69,0.2),(h-0.53,0.34),(h-0.43,0.26),(h+0.12,0.2)] {f.box(W/2,0.04,W+0.04,d,y,y+0.124,stone)}
+        framed(s,real,0.8,2.77,4);framed(s,real,3.21,5.19,4);framed(s,real,6.37,7.36,2)
+        for k in [-1.0,1] {f.box(blind+k*0.56,0.04,0.14,0.1,3.12,5.31,stone)}
+        f.box(blind,0.04,1.26,0.1,5.19,5.32,stone);f.box(blind,0.07,1.36,0.16,3.1,3.21,stone);f.panel(blind,0.006,0.98,3.21,5.19,0xc9c4b4)
+        // The front stands a little proud, so close the corner between them.
+        f.box(W-0.05,0,0.16,0.04,-0.5,h-0.4,stucco)
+        // The blind roundel and its ring.
+        s.face((0..<20).map{let t=Double($0)/20*2*Double.pi;return f.pos(blind+0.41*cos(t),0.006,6.87+0.41*sin(t))},0xc9c4b4,s.out)
+        for i in 0..<20 {
+            func q(_ k:Int,_ r:Double)->V {let t=Double(k)/20*2*Double.pi;return f.pos(blind+r*cos(t),0.05,6.87+r*sin(t))}
+            s.face([q(i,0.39),q(i+1,0.39),q(i+1,0.55),q(i,0.55)],stone,s.out)
+        }
+        s.chimney(1.0,0.5,h,h+0.75,2,width:1.0,brick:stucco);s.done()
+        // Inferred: plain sashes at the back.
+        let r=level(p[2],p[1])
+        for x in [r.w*0.28,r.w*0.72] {framed(r,x,3.21,5.19,4);framed(r,x,6.37,7.36,2)}
+        framed(r,r.w*0.28,0.8,2.77,4);r.door(r.w*0.72,0.95,2.5,black,stone,room:.home);r.done()
     }
 
     // MARK: The cottage garden

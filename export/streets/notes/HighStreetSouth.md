@@ -1,9 +1,10 @@
 # High Street, south side
 
-Seven buildings, from Lancastrian Cottage east to the chequered brick house beyond Thame House. Outlines are as mapped. Heights start from the lidar roofs and are adjusted by eye to the photographs. Colours, opening sizes and window spacing are read by eye.
+Eight buildings, from the rendered house by Bell Lane east to the chequered brick house beyond Thame House. Outlines are as mapped. Heights start from the lidar roofs and are adjusted by eye to the photographs. Colours, opening sizes and window spacing are read by eye.
 
 | Map id | Building | Follows photographs | Inferred |
 | --- | --- | --- | --- |
+| 152495463 | Rendered Georgian house beside the cottage | Side wall towards the cottage: cream render, cornice, blind window, roundel and the two upper sashes. The Bell Lane front is the Mac game's own | The ground-floor sash is partly hidden by a tree. Spacing, the back wall and the chimney's depth |
 | 152495481 | Lancastrian Cottage, No. 22 | Gable, timbers, dormer, chimney, low wing, garden wall, gate, boarded side gate | Range behind the low wing, the back, exact line of the garden wall |
 | 152495551 | Gabled house that stands forward | East gable with its oriel and dark verge, the roofs, the chimney (seen from far off, 2002 and 2009) | The end facing the road, its door and windows, the short return wall |
 | 152495923 | Low white shop | Eaves, mossy roof, door, first dormer, grey sign and window up to the edge of the photograph | Everything west of the first shop window, the second dormer, the rear wing. The sign is left blank |
