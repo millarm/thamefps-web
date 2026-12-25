@@ -6,7 +6,7 @@ Every photograph was looked at as a reference only. None is included here. Posit
 
 - **Seen:** the front. Grey rubble gable with pale dressings, twin traceried windows in one pointed arch, the rose, the small round window, shoulders and finial, the low window on the left, and the pale porch with canted corners and three glazed arches. The blue doors follow the later photograph; an older one shows them white.
 - **Inferred:** plain brick sides (only their edges show), the back, the slate, and the paving up to the road.
-- The mapped outline of the house to the northwest (9620000004) overlaps the right end of the front by about 3 m. It hides a small door and the notice boards, which are left out. Moving that outline needs a change to the Mac game's data.
+- The mapped outline of the house to the northwest (9620000004) overlaps the right end of the front by about 3 m. It hides a small door and the notice boards, which are left out. `TudorRange.swift` has since shortened that outline.
 
 ## Community hospital, East Street (98169245 and its low wings, 9800000000)
 

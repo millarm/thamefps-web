@@ -94,9 +94,9 @@ enum SouthernRoad {
         hipped(s,2.9,1.35,0.5,3.2,4.15,joinery,clay,2,2);hipped(s,w-3.5,1.3,0.5,3.2,4.1,joinery,clay,4,3)
         s.plinth(0.22,black);s.pipe(0.12,0,2.8)
         s.chimney(party,3.4,5.1,7.5,2,width:0.95,brick:0x93553e);s.chimney(w-0.4,4.9,4.3,7.2,1,width:0.7)
-        // A green gate and a stub of garden wall beside No. 1.
-        f.box(-0.75,-0.25,0.95,0.06,0.02,1.95,0x2aa84a);for k in 0..<5 {f.box(-1.13+0.19*Double(k),-0.21,0.012,0.02,0.05,1.9,0x1f8f3c)}
-        f.box(-0.75,-0.25,1.2,0.12,1.95,2.05,0x2aa84a);f.box(-0.14,-0.25,0.28,0.24,-0.4,2.0,white)
+        // A dark green gate in a brick wall, level with the front.
+        f.box(-0.62,-0.14,0.95,0.06,0.02,1.9,0x24543a);for k in 0..<5 {f.box(-1.0+0.19*Double(k),-0.105,0.012,0.012,0.05,1.85,0x1c4430)}
+        f.box(-0.07,-0.14,0.14,0.22,-0.4,2.0,red);f.box(-4.0,-0.14,5.8,0.22,-0.7,1.95,red);f.box(-3.45,-0.14,6.9,0.28,1.95,2.04,0x8a4a38)
         s.done()
     }
     /// No. 5, listed: a timber-framed gable whose roof sweeps down over a garage.

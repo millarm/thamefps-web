@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-/// Rooks Lane, Dorchester Place, Lincoln Place and Hazelton Close: small
+/// Rooks Lane, Rooks Court, Dorchester Place, Lincoln Place and Hazelton Close: small
 /// staggered brick terraces of the 1980s, with a few older and newer houses
 /// between them. Openings, materials and colours are read by eye from sale
 /// photographs. Positions start from the mapped outlines. Where the map has no
@@ -30,10 +30,15 @@ enum RooksLane {
     static let hazelton=Row(P(-152.0,63.08),P(-162.78,91.51)), pairOff=Row(P(-172.67,113.5),P(-160.2,118.35))
     static let lane=Row(P(65.52,174.22),P(49.97,208.57)), rookery=Row(P(92.32,183.99),P(79.22,177.38)), behind=Row(P(93.82,203.06),P(73.43,192.4))
     static let villas=Row(P(48.34,211.38),P(44.04,219.58)), flats=Row(P(52.58,258.89),P(30.2,247.89)), eleven=Row(P(74.17,169.98),P(81.63,157.07))
-    static let bungalows=[9000001122:Row(P(23.84,229.41),P(31.17,214.16)),9000001125:Row(P(34.94,206.32),P(42.26,191.08))]
+    static let bungalows=[9000001122:Row(P(23.84,229.41),P(31.17,214.16)),9000001125:Row(P(34.94,206.32),P(42.26,191.08)),9000001121:Row(P(12.94,252.05),P(20.06,237.16))]
+    /// Nos 65 to 75 across the car park, the workshop beside them, and the pub's barns.
+    static let court75=Row(P(50.47,236.94),P(43.48,251.12)), workshop=Row(P(49.55,225.46),P(45.49,233.71)), barn=Row(P(60.80,156.08),P(81.23,112.73)), diner=Row(P(46.5,147),P(58.44,121.2))
+    /// The red brick house opposite the barn, then the corner of Hazelton Close.
+    static let laneNorth=Row(P(78.4,128.43),P(74.88,133.75)), laneSouth=Row(P(76.85,135.05),P(71.76,144.59))
+    static let hipped=Row(P(-206.3,83.4),P(-191.73,88.38)), fortyNine=Row(P(-175.0,96.0),P(-179.04,107.0)), wing49=Row(P(-178.16,94.9),P(-180.2,100.31)), store49=Row(P(-176.5,85.86),P(-177.9,89.27)), gabled=Row(P(-213.18,62.64),P(-217.59,73.84))
 
     static let lincolnSouth=9000001135, lincolnWest=9000001136, southernRow=9000001139
-    static let lincolnWestEnd=9800000101, lincolnNorth=9800000102, lincolnEast=9800000103, lincolnEastEnd=9800000104, garages=9800000105, eightWing=9800000106, lockups=[9800000107,9800000108,9800000109]
+    static let lincolnWestEnd=9800000101, lincolnNorth=9800000102, lincolnEast=9800000103, lincolnEastEnd=9800000104, garages=9800000105, eightWing=9800000106, lockups=[9800000107,9800000108,9800000109], dinerId=9800000141
 
     /// Garages of the two courts behind Lincoln Place, each from its door side.
     static let courts=[Row(-82.2,90.6,22),Row(-91.6,100.6,22),Row(-89.6,121.6,202)]
@@ -45,6 +50,7 @@ enum RooksLane {
         (lincolnEast,[east.at(3.6,-7.4),east.at(3.6,2),east.at(15.6,2),east.at(15.6,3),east.at(23,3),east.at(23,5),east.at(32.4,5),east.at(32.4,-3),east.at(15.6,-4.6),east.at(15.6,-7.4)]),
         (lincolnEastEnd,[east.at(35.4,-4.6),east.at(35.4,3.4),east.at(51,3.2),east.at(55,2.2),east.at(55,-2),east.at(64,-2),east.at(64,-4.5),east.at(76,-5),east.at(76,-12.2),east.at(55,-9.6),east.at(55,-4.6)]),
         (southernRow,southern.box(0,20.8,-8.6,0)),(garages,southern.box(21,27.2,-6.2,-1)),(eightWing,eight.box(5.6,11.4,-4.6,0)),
+        (dinerId,diner.box(0,28.4,-6,0)),(9610000022,workshop.box(0,9.2,-18.5,0)),(9640000526,court75.box(0,15.8,-7.4,0)),
         (lockups[0],courts[0].box(0,7.4,-5.2,0)),(lockups[1],courts[1].box(0,8.4,-5.4,0)),(lockups[2],courts[2].box(0,5.8,-5.4,0)),
     ]
     static func fit(_ survey:inout Survey) {
@@ -85,7 +91,17 @@ enum RooksLane {
         case 9000001158:rooksEleven(w)
         case 9000001126:villaPair(w)
         case 9000001123:courtFlats(w)
-        case 9000001122,9000001125:bungalow(w,b.id)
+        case 9000001121,9000001122,9000001125:bungalow(w,b.id)
+        case BlackHorse.id:barnSide(w);return false   // The pub itself is drawn as before.
+        case dinerId:shed(w,dinerId,diner,0,28.4,0,6,2.7,5.2)
+        case 1035876428:laneHouse(w)
+        case 9610000022:workshopFront(w)
+        case 9640000526:courtHouses(w)
+        case 154791896:cornerPair(w)
+        case 154792530:break
+        case 154791407:gabledHouse(w)
+        case 154792749:number49(w)
+        case 9000001129:garage49(w)
         default:return false
         }
         return true
@@ -264,7 +280,7 @@ enum RooksLane {
         for (r,list) in doors {for (x,z) in list {strip(w,r,x,z,1.1,6,0xaba18e,.stone)}}
         // Drives, and the forecourts on the lane.
         for (x,q) in [(2.0,3.0),(13.9,5.0),(27.0,5.2)] {strip(w,hazelton,x,0,q,16,0x98675a,.stone)}
-        dorchesterGround(w)
+        dorchesterGround(w);courtGround(w);cornerGround(w)
         strip(w,lane,26.3,-1.1,4.0,6,0xaba18e,.stone);strip(w,lane,33.1,-0.6,9.2,6,0x98675a,.stone)
     }
 
@@ -287,6 +303,12 @@ enum RooksLane {
             [.dormer(2.2,cream,brown),.down(2.6,1.35),.door(1.05,brown)]])
         terrace(w,id,r,[20.5,25],-1.2,7.8,4.75,6.9,plain,[
             [.up(1.5,0.55),.up(3.2,1.1),.down(3.2,1.1),.door(1.3,white),.hood(0.1,2.2)]])
+        lincolnEnd(w)
+    }
+    /// The window and the garden wall at the end of No. 11.
+    static func lincolnEnd(_ w:World) {
+        end(w,lincolnSouth,south,25,-1.2,7.8,true) {s in casement(s,3.9,1.0,3.35,4.45,plain)}
+        Priestend.rubbleWall(w,[south.at(26.1,-8.6),south.at(26.1,2.6),south.at(21.8,2.6)],0.85,red,cap:0x8a4a38)
     }
     /// Nos 13 to 27, on the west side, with a way through beside No. 17.
     static func lincolnUpper(_ w:World,_ first:Bool) {
@@ -727,13 +749,266 @@ enum RooksLane {
         end(w,id,r,24.9,1.1,10.6,true) {s in porch(s,4.6,k,width:1.7);s.door(4.6,0.95,2.1,brown,white,glazed:0.5,light:false,room:.home);casement(s,8.0,1.1,0.95,2.05,k)}
         rear(w,id,r,[0,5.5,11,16.4],-8.6,4.9,k);rear(w,id,r,[16.4,24.9],-9.5,4.9,k)
     }
-    /// Two brick bungalows under one tiled roof.
+    /// Two bungalows under one tiled roof, with pale fronts and brick ends.
     static func bungalow(_ w:World,_ id:Int) {
-        let r=bungalows[id]!, k=Look(tile:clay,sill:blue)
-        let s=block(w,id,r,0,16.9,0,6.3,2.65,4.85,k)
-        for (x,q) in [(1.6,1.7),(6.0,1.5),(10.9,1.5),(15.3,1.7)] {casement(s,x,q,0.95,2.1,k)}
-        for x in [3.9,13.0] {s.door(x,0.9,2.08,x<8 ? 0x2f4a3a:white,white,glazed:1.1,light:false,room:.home);s.f.box(x,0.3,1.4,0.6,2.2,2.3,white)}
-        for x in [5.0,11.9] {s.chimney(x,3.2,4.3,5.7,1,width:0.65)}
-        s.done();rear(w,id,r,[0,5.6,11.3,16.9],-6.3,2.65,k)
+        let r=bungalows[id]!, wide=id==9000001121 ? 16.5:16.9, k=Look(tile:clay,sill:white)
+        let s=block(w,id,r,0,wide,0,6.3,2.65,4.85,k)
+        s.f.panel(wide/2,0.012,wide-1.3,-0.05,2.6,cream)
+        for (x,q) in [(1.8,1.7),(6.0,1.5),(wide-6.0,1.5),(wide-1.8,1.7)] {casement(s,x,q,0.95,2.1,k,z:0.03)}
+        for x in [3.9,wide-3.9] {s.door(x,0.9,2.08,x<8 ? white:0x27347a,white,glazed:1.1,light:false,z:0.02,room:.home);s.f.box(x,0.3,1.4,0.6,2.2,2.3,white)}
+        for x in [5.0,wide-5.0] {s.chimney(x,3.2,4.3,5.7,1,width:0.65)}
+        s.done();rear(w,id,r,[0,5.6,11.3,wide],-6.3,2.65,k)
+    }
+
+    // MARK: The barn of the Black Horse and the house opposite
+
+    /// Rubble and painted brick along the lane, set just in front of the plain
+    /// wall behind the pub. Heights are measured from the ground at the pub's front.
+    static func barnSide(_ w:World) {
+        let stone=0xa98b65, paint=0xe9e5d9, moss=clay, s=Shell(w,BlackHorse.id,barn.o,barn.at(26.2,0)), join=18.5, W=26.2, z = -0.16
+        s.m.offset=w.survey.height(BlackHorse.at(BlackHorse.width/2,0))
+        let ground=w.survey.height(barn.at(13,0))-s.m.offset, k=Look(sill:white), up=V(0,1,0)
+        s.face([s.at(0,z,-1.4),s.at(join,z,-1.4),s.at(join,z,2.62),s.at(0,z,2.62)],stone,s.out)
+        s.face([s.at(join,z,-1.4),s.at(W,z,-1.4),s.at(W,z,2.62),s.at(join,z,2.62)],paint,s.out)
+        // Its south end, up to the ridge.
+        s.face([s.at(-0.16,z,-1.4),s.at(-0.16,5.9,-1.4),s.at(-0.16,5.9,2.6),s.at(-0.16,4.28,4.36),s.at(-0.16,z,2.6)],stone,v(-s.u,0))
+        for x in [0.25,6.3,12.4,join] {s.f.box(x,0.14,0.5,0.14,-1.4,2.55,red)}
+        for i in 0..<8 {let x=join+(W-join)*(Double(i)+0.5)/8, g=w.survey.height(barn.at(x,0.5))-s.m.offset;s.f.box(x,0.15,(W-join)/8+0.01,0.05,g-0.6,g+0.32,0x2b2c2f)}
+        for i in 0..<Int((W-join)/0.24) {s.f.box(join+0.4+Double(i)*0.24,0.19,0.11,0.1,2.36,2.46,paint)}
+        // One long slope of old tiles, with roof lights.
+        func top(_ d:Double)->Double {2.67+d*0.42}
+        s.face([s.at(-0.3,-0.42,top(-0.42)),s.at(W,-0.42,top(-0.42)),s.at(W,4.28,top(4.28)),s.at(-0.3,4.28,top(4.28))],moss,up)
+        s.face([s.at(-0.3,4.28,top(4.28)),s.at(W,4.28,top(4.28)),s.at(W,6.1,2.75),s.at(-0.3,6.1,2.75)],moss,up)
+        s.ridgeTiles(s.at(-0.3,4.28,top(4.28)),s.at(W,4.28,top(4.28)),moss)
+        s.f.rod(s.f.pos(-0.25,0.48,top(-0.42)-0.05),s.f.pos(W,0.48,top(-0.42)-0.05),0.06,gutter,6)
+        for x in [4.5,9.6,15.0] {s.face([s.at(x-0.35,1.5,top(1.5)+0.05),s.at(x+0.35,1.5,top(1.5)+0.05),s.at(x+0.35,2.5,top(2.5)+0.05),s.at(x-0.35,2.5,top(2.5)+0.05)],0xb8c6cf,up)}
+        for i in 0..<9 {let d = -0.2+Double(i)*0.5;s.f.box(join,-d-0.25,0.24,0.5,top(d)-0.2,top(d+0.5)+0.22,0x8a4a38)}
+        for x in [16.2,20.6] {casement(s,x,0.62,ground+1.15,ground+1.85,k,z:0.18)}
+        // A white door with a dark pane, near the pub.
+        s.m.offset=w.survey.height(barn.at(24.6,0.5))+0.1;s.door(24.6,0.9,2.02,white,white,light:false,z:0.16);s.f.panel(24.6,0.22,0.42,1.3,1.72,0x344451);s.done()
+    }
+    /// Two blocks forward and a link between them, in orange-brown brick.
+    static func laneHouse(_ w:World) {
+        let id=1035876428, pebble=0xb9ab95, k=Look(wall:0xa65a3f,tile:0x554847,sill:pebble,boards:gutter)
+        func front(_ s:Shell,_ l:Double,_ width:Double) {
+            for x in [l+width*0.26,l+width*0.74] {casement(s,x,1.1,3.4,4.55,k)}
+            s.f.panel(l+width/2,0.01,2.3,0.72,2.2,0x7c4632);casement(s,l+width/2,2.1,0.85,2.1,k)
+        }
+        let a=block(w,id,laneNorth,0,6.38,0,7.8,4.9,7.5,k);front(a,0,6.38);a.pipe(6.2,0,4.6,gutter);a.done()
+        let b=block(w,id,laneSouth,0,4.7,0,5.5,4.9,7.2,k)
+        casement(b,2.0,1.1,3.4,4.55,k)
+        for x in [0.9,1.6] {b.f.box(x,0.06,0.5,0.12,0.5,1.25,0xe8e6de)}
+        b.f.panel(3.6,0.012,1.35,-0.4,2.3,0x2e2624);b.door(3.6,0.92,2.06,white,white,glazed:1.0,light:false,z:0.02,room:.home)
+        b.f.box(3.6,0.3,1.7,0.6,2.3,2.42,k.boards);b.pipe(0.3,0,4.6,gutter);b.done()
+        let c=block(w,id,laneSouth,4.7,10.81,0.5,6.0,4.9,7.5,k);front(c,0,6.11);c.pipe(0.2,0,4.6,gutter);c.done()
+        end(w,id,laneSouth,10.81,0.5,6.0,true) {s in
+            for x in [1.6,4.4] {casement(s,x,1.0,3.4,4.5,k);casement(s,x,1.0,0.95,2.1,k)}
+        }
+        rear(w,id,laneNorth,[0,6.38],-7.8,4.9,k);rear(w,id,laneSouth,[0,4.7,10.81],-5.5,4.9,k)
+    }
+
+    // MARK: Rooks Court
+
+    /// A brown brick workshop: a stepped parapet, blue folding doors, and a
+    /// steep metal roof behind.
+    static func workshopFront(_ w:World) {
+        let id=9610000022, r=workshop, brown=0x947968, blockwork=0xc9b993, blue=0x5f7f9c, metal=0x9ca6a8
+        let s=Shell(w,id,r.at(0,0),r.at(9.2,0)), W=s.w, up=V(0,1,0), ridge=6.0, crown=6.3, back=10.0
+        s.m.offset=w.survey.height(r.at(4.6,0))+0.1
+        func parapet(_ d:Double,_ f:V) {
+            for (l,q,y) in [(0.0,3.0,4.3),(3.0,5.2,5.45),(5.2,W,6.75)] {
+                s.face([s.at(l,d,-0.7),s.at(q,d,-0.7),s.at(q,d,y),s.at(l,d,y)],brown,f)
+                s.f.box((l+q)/2,-d,q-l+0.02,0.3,y,y+0.09,0x7d6a5a)
+            }
+        }
+        parapet(0,s.out);parapet(0.26,-s.out)
+        for (x,y) in [(3.0,4.3),(5.2,5.45)] {s.face([s.at(x,0,y-0.1),s.at(x,0.26,y-0.1),s.at(x,0.26,y+1.35),s.at(x,0,y+1.35)],brown,v(-s.u,0))}
+        s.face([s.at(W,0,3),s.at(W,0.26,3),s.at(W,0.26,6.75),s.at(W,0,6.75)],brown,v(s.u,0))
+        // The roof: steep to the car park, shallow the other way.
+        s.face([s.at(W+0.2,0.26,3.7),s.at(W+0.2,back,3.7),s.at(ridge,back,crown),s.at(ridge,0.26,crown)],metal,v(s.u,1))
+        s.face([s.at(0,0.26,3.6),s.at(0,back,3.6),s.at(ridge,back,crown),s.at(ridge,0.26,crown)],0x6b6d6f,up)
+        for i in 0..<32 {let d=0.4+Double(i)*0.3;s.f.rod(s.at(W+0.19,d,3.74),s.at(ridge,d,crown+0.03),0.025,0x8a9294,4)}
+        s.f.rod(s.at(W+0.24,0.1,3.62),s.at(W+0.24,back,3.62),0.07,gutter,6)
+        s.face([s.at(W,0,-0.7),s.at(W,back,-0.7),s.at(W,back,3.8),s.at(W,0,3.8)],blockwork,v(s.u,0))
+        s.face([s.at(0,0,-0.7),s.at(0,back,-0.7),s.at(0,back,3.7),s.at(0,0,3.7)],brown,v(-s.u,0))
+        for d in [0.4,3.6,6.8,9.7] {s.f.rod(s.at(W+0.08,d,0),s.at(W+0.08,d,3.6),0.045,gutter,6)}
+        s.face([s.at(5.0,back,-0.7),s.at(W,back,-0.7),s.at(W,back,6.2),s.at(5.0,back,6.2)],brown,-s.out)
+        s.face([s.at(0,back,-0.7),s.at(5.0,back,-0.7),s.at(5.0,back,5.7),s.at(0,back,3.7)],brown,-s.out)
+        s.face([s.at(5.0,back-0.02,3),s.at(W,back-0.02,3),s.at(W,back-0.02,6.2),s.at(5.0,back-0.02,6.2)],brown,s.out)
+        // Lower red brick rooms behind it, falling away from the lane.
+        for (l,q,a,b,tint) in [(10.0,14.2,4.7,3.9,0x747676),(14.2,18.5,3.9,3.0,0xcfd4d2)] {
+            s.face([s.at(-0.05,l,a),s.at(W+0.05,l,a),s.at(W+0.05,q,b),s.at(-0.05,q,b)],tint,up)
+            for (x,d) in [(0.0,-1.0),(W,1.0)] {s.face([s.at(x,l,-0.7),s.at(x,q,-0.7),s.at(x,q,b),s.at(x,l,a)],0x9f4f37,v(s.u*d,0))}
+        }
+        s.face([s.at(0,18.5,-0.7),s.at(W,18.5,-0.7),s.at(W,18.5,3),s.at(0,18.5,3)],0x9f4f37,-s.out)
+        // Folding doors with glazed tops, and a window with a sign over it.
+        s.f.box(6.4,0.03,4.5,0.1,-0.4,3.2,0x4a5a68)
+        for i in 0..<6 {
+            let x=4.55+0.74*Double(i);s.f.panel(x,0.09,0.7,0.02,3.1,blue)
+            s.light(s.f,s.world.residential.register(s.f,2,"street-kit/workshop"),x,0.54,2.05,2.9,0.11,.reception)
+            s.f.box(x,0.1,0.56,0.02,0.25,1.85,s.shade(blue,0.88))
+        }
+        s.casement(1.8,1.7,1.0,2.2,2,1,1,white,sill:0x7d6a5a);s.f.box(1.8,0.05,2.2,0.08,2.55,3.05,0x27477e)
+        s.done()
+    }
+    /// Nos 65 to 75: gabled windows, two porches and a sweep of tiles.
+    static func courtHouses(_ w:World) {
+        let id=9640000526, r=court75, k=Look(tile:clay)
+        let s=block(w,id,r,0,13.6,0,7.4,4.9,7.6,k)
+        fill(s,0,4.9,k,[.gablet(2.0,1.7),.gablet(9.5,1.2)])
+        for (x,q) in [(1.4,1.4),(5.3,1.2),(9.5,1.35),(12.2,0.9)] {casement(s,x,q,0.95,2.1,k);s.f.panel(x,0.008,q+0.3,2.1,2.35,0xb5603c)}
+        for x in [5.3,12.2] {
+            casement(s,x,1.05,3.75,4.4,k)
+            let lo=5.5, rise=(7.6-4.9)/3.7, d=(lo-4.9)/rise
+            s.face([s.at(x-0.55,d-0.03,lo+0.08),s.at(x+0.55,d-0.03,lo+0.08),s.at(x+0.55,d+0.9,lo+0.08+0.93*rise),s.at(x-0.55,d+0.9,lo+0.08+0.93*rise)],0xb8c6cf,V(0,1,0))
+        }
+        // The brick porch, then the doors under the long slope.
+        s.f.box(3.3,0.6,1.7,1.2,-0.6,2.3,red);s.gable(2.35,4.25,2.3,3.3,0,clay,red,boards:brown,z:1.2,over:0.15)
+        s.door(3.3,0.92,2.06,brown,brown,glazed:0.5,light:false,z:1.2,room:.home)
+        s.face([s.at(6.6,-1.0,2.4),s.at(8.4,-1.0,2.4),s.at(8.4,0,4.85),s.at(6.6,0,4.85)],clay,V(0,1,0))
+        for (x,d) in [(6.7,-1.0),(8.3,1.0)] {s.face([s.at(x,-0.9,-0.6),s.at(x,0,-0.6),s.at(x,0,4.6),s.at(x,-0.9,2.4)],red,v(s.u*d,0))}
+        s.f.box(7.5,0.86,1.6,0.08,-0.6,2.4,red);s.door(7.5,0.95,2.1,0x3c4652,white,light:false,z:0.92)
+        for i in 0..<4 {s.f.box(7.2+0.2*Double(i),0.97,0.06,0.02,0.15,2.0,0xb8c0c4)}
+        s.done();rear(w,id,r,[0,6.8,13.6],-7.4,4.9,k)
+        // The covered landing that joins the two rows of flats.
+        let g=Shell(w,id,r.at(13.6,-1.6),r.at(17.6,-1.6));g.m.offset=w.survey.height(r.at(15.4,-1.6))+0.1
+        g.face([g.at(0,-0.4,4.9),g.at(4,-0.4,4.9),g.at(4,2.6,6.6),g.at(0,2.6,6.6)],clay,V(0,1,0));g.face([g.at(0,5.6,4.9),g.at(4,5.6,4.9),g.at(4,2.6,6.6),g.at(0,2.6,6.6)],clay,V(0,1,0))
+        g.face([g.at(0,-0.4,4.86),g.at(4,-0.4,4.86),g.at(4,5.6,4.86),g.at(0,5.6,4.86)],brown,V(0,-1,0))
+        g.face([g.at(0,4,-0.6),g.at(4,4,-0.6),g.at(4,4,4.9),g.at(0,4,4.9)],0xc9b993,g.out);g.f.box(2,-2,4,4,2.4,2.55,brown)
+        rail(g,[(0,0.0,2.55),(4,0.0,2.55)],timber:true);for x in [0.1,2.0,3.9] {g.f.box(x,0,0.14,0.14,-0.5,4.9,brown)}
+        g.done()
+    }
+    /// The car park, the raised court in front of the flats, and the workshop's yard.
+    static func courtGround(_ w:World) {
+        func pave(_ q:[P],_ tint:Int,_ kind:SurfaceKind,_ h:Double=0.05) {LocalStreets.pave(w,q,h,tint,kind,market:false)}
+        let r=court75, cap=0x8a4a38, level=0.185   // Just above the footways of the mapped turning.
+        pave(r.box(1.7,16.3,7.2,16.1),0x505054,.asphalt,level);pave(r.box(1.7,10.2,5.3,7.2),0x505054,.asphalt,level)
+        pave(r.box(0.2,1.6,0.4,14.6),0xaba18e,.stone,level+0.01);pave(r.box(0.2,16.2,0,3.6),0x98675a,.stone,0.055);pave(r.box(16.3,17.5,3.6,14.6),0xaba18e,.stone,level+0.01)
+        pave(r.box(8.3,10.1,3.6,5.3),0xaba18e,.stone,0.06)
+        WenmanRoad.cars(w,r.at(3.3,8.2),r.at(8.9,8.2),3,r.n,skip:[])
+        pave(workshop.box(0,8.9,0.1,9.2),0x747676,.asphalt)
+        func wall(_ line:[P],_ high:Double,_ tint:Int=red,_ top:Int=cap) {Priestend.rubbleWall(w,line,high,tint,cap:top)}
+        // Keep shrubs off the paving, but not so near the court's tree that it goes too.
+        for q in [r.box(0.2,7.8,0,16.1),r.box(7.8,16.3,9.3,16.1),workshop.box(0,8.9,0.1,9.2)] {Areas.cover(q)}
+        // Brick retaining walls with clipped shrubs behind, and the steps between them.
+        wall([r.at(1.7,14.0),r.at(1.7,5.2),r.at(8.2,5.2)],0.55);wall([r.at(10.2,3.6),r.at(10.2,7.3),r.at(16.2,7.3)],0.75)
+        let s=Shell(w,9640000526,r.at(0,0),r.at(15.8,0));s.m.offset=w.survey.height(r.at(8,5))
+        BellLaneFronts.hedge(s,2.0,8.0,4.5,1.0,0.75);BellLaneFronts.hedge(s,12.7,16.0,6.4,0.8,0.95)   // Clear of the tree.
+        
+        rail(s,[(1.5,1.0,0.1),(1.5,14.0,0.1)],timber:true);rail(s,[(2.0,3.8,0.1),(8.1,3.8,0.1)],timber:true)
+        for x in [8.35,10.0] {rail(s,[(x,3.6,0.1),(x,6.0,-0.1)],timber:true)}
+        // The lamp beside the steps.
+        s.f.rod(s.f.pos(8.0,5.0,0),s.f.pos(8.0,5.0,2.7),0.05,brown,8);s.f.box(8.0,5.0,0.26,0.26,2.7,3.05,0xd9d2b0);s.f.box(8.0,5.0,0.34,0.34,3.05,3.12,brown);s.done()
+        // Ivy on the side of the workshop.
+        let ivy=Shell(w,9610000022,r.at(-0.3,5.6),r.at(-0.3,0.4));ivy.m.offset=w.survey.height(r.at(-0.3,3))
+        BellLaneFronts.hedge(ivy,0,ivy.w,0,0.55,1.9);ivy.done()
+        // The yard wall is brick, with a pale face to the ramp.
+        wall([workshop.at(9.05,0.2),workshop.at(9.05,8.4)],1.2)
+        timberFence(w,[workshop.at(-0.35,0.3),workshop.at(-0.35,8.6)],1.1,0x8a7a62,open:true)
+        // A tall rendered wall behind the flats.
+        wall([P(61.6,242.6),P(51.9,262.0)],2.4,cream)
+        // Rubble with clipped shrubs along the lane, and kerb walls to the bungalows' lawns.
+        let lane=w.town.roads.filter{$0.name=="Rooks Lane"}.max{$0.points.count<$1.points.count}?.points ?? []
+        guard lane.count>3 else {return}
+        let line=LocalStreets.along(lane,260), near=LocalStreets.shifted(line,-3.2).filter{$0.y>247 && $0.y<260}, bed=LocalStreets.shifted(line,-3.75).filter{$0.y>247 && $0.y<260}
+        if near.count>1 {
+            Priestend.rubbleWall(w,near,0.75,0xa98b65)
+            let h=Shell(w,9000001123,bed.first!,bed.last!);h.m.offset=w.survey.height((bed.first!+bed.last!)/2)
+            BellLaneFronts.hedge(h,0,h.w,0,0.6,1.15);h.done()
+        }
+        let doors=bungalows.values.flatMap{b in [3.9,12.8].map{b.at($0,0)}}
+        var run=[P]()
+        for p in LocalStreets.shifted(line,5.0) where p.y>191 && p.y<253 {
+            if doors.contains(where:{distance($0,p)<6 && abs(dot(p-$0,bungalows[9000001122]!.u))<0.75}) {if run.count>1 {wall(run,0.35)};run=[]} else {run.append(p)}
+        }
+        if run.count>1 {wall(run,0.35)}
+        for b in bungalows.values {for x in [3.9,12.8] {strip(w,b,x,0,1.1,6,0xaba18e,.stone)}}
+    }
+    /// Boards between posts. `open` leaves gaps, `trellis` adds a lattice above.
+    static func timberFence(_ w:World,_ line:[P],_ high:Double,_ tint:Int,open:Bool=false,trellis:Bool=false) {
+        for (a,b) in zip(line,line.dropFirst()) where distance(a,b)>0.3 {
+            let count=max(1,Int((distance(a,b)/1.85).rounded()));w.barrier(a,b,0.06)
+            for i in 0..<count {
+                let p=a+(b-a)*(Double(i)/Double(count)), q=a+(b-a)*(Double(i+1)/Double(count)), l=distance(p,q)
+                w.parkMesh((p+q)/2,q-p,material:.wood) {f in
+                    let shades=[tint,shaded(tint,0.92),shaded(tint,1.05)]
+                    f.box(-l/2,0,0.1,0.1,-0.4,high+(trellis ? 0.45:0.06),shaded(tint,0.8))
+                    if open {for y in [0.25,0.6,0.95] where y<high {f.box(0,0,l,0.04,y-0.07,y+0.07,tint)};return}
+                    let n=max(1,Int(l/0.16)), each=l/Double(n)
+                    f.box(0,0,l,0.03,-0.2,0.12,shaded(tint,0.8));f.box(0,0,l,0.07,high-0.02,high+0.04,shaded(tint,0.85))
+                    for j in 0..<n {f.box(-l/2+each*(Double(j)+0.5),0,each-0.012,j%2==0 ? 0.04:0.03,0.1,high,shades[(j*7+i)%3])}
+                    if trellis {
+                        f.box(0,0,l,0.03,high+0.38,high+0.43,shaded(tint,0.85))
+                        for j in 0...Int(l/0.2) {f.box(-l/2+Double(j)*0.2,0,0.02,0.02,high,high+0.4,shaded(tint,0.9))}
+                        f.box(0,0,l,0.02,high+0.18,high+0.2,shaded(tint,0.9))
+                    }
+                }
+            }
+        }
+    }
+    static func shaded(_ c:Int,_ k:Double)->Int {[16,8,0].reduce(0){$0 | min(255,Int(Double(c>>$1 & 255)*k))<<$1}}
+
+    // MARK: The corner of Hazelton Close and Southern Road
+
+    /// Nos 45 and 47: bays under small gables to the road, white render to the
+    /// sides and back.
+    static func cornerPair(_ w:World) {
+        let id=154791896, r=hipped, wide=distance(P(-206.3,83.4),P(-191.73,88.38))
+        SouthernRoad.pair(w,id,r.at(0,0),r.at(wide,0),SouthernRoad.Pair(upper:0x9d5740,lower:0x9d5740,panel:0xf3f1ec,tile:clay,hip:1,depth:8,back:0,gabledPorch:true,plainBoards:true))
+        let s=Shell(w,id,r.at(0,0),r.at(wide,0),rise:0.1)
+        for (x,d) in [(-0.03,-1.0),(s.w+0.03,1.0)] {s.face([s.at(x,0.02,-0.7),s.at(x,8.03,-0.7),s.at(x,8.03,5.1),s.at(x,0.02,5.1)],cream,v(s.u*d,0))}
+        s.face([s.at(-0.03,8.03,-0.7),s.at(s.w+0.03,8.03,-0.7),s.at(s.w+0.03,8.03,5.1),s.at(-0.03,8.03,5.1)],cream,-s.out)
+        // The open lean-to beside No. 47.
+        let l=s.w+0.03, q=s.w+2.7
+        s.face([s.at(l,1.2,3.1),s.at(l,7.2,3.1),s.at(q+0.2,7.2,2.2),s.at(q+0.2,1.2,2.2)],clay,V(0,1,0));s.face([s.at(l,1.2,3.05),s.at(l,7.2,3.05),s.at(q+0.2,7.2,2.15),s.at(q+0.2,1.2,2.15)],brown,V(0,-1,0))
+        s.face([s.at(l,1.2,2.2),s.at(q,1.2,2.2),s.at(l,1.2,3.05)],white,s.out)
+        s.face([s.at(q,1.2,-0.6),s.at(q,7.2,-0.6),s.at(q,7.2,2.2),s.at(q,1.2,2.2)],cream,v(s.u,0));s.face([s.at(q-0.1,1.2,-0.6),s.at(q-0.1,7.2,-0.6),s.at(q-0.1,7.2,2.2),s.at(q-0.1,1.2,2.2)],cream,v(-s.u,0))
+        s.done()
+        end(w,id,r,wide,-0.03,8,true) {e in casement(e,3.0,0.8,3.6,4.7,plain,z:0.05);casement(e,5.9,0.6,1.2,2.1,plain,z:0.05)}
+        rear(w,id,r,[0,wide/2,wide],-8.04,5.1,Look(sill:white))
+    }
+    /// The house north of the pair. A garden photograph shows only its south
+    /// gable, brick below and white above. The front is inferred.
+    static func gabledHouse(_ w:World) {
+        let k=Look(wall:0x9d5740,upper:cream,split:2.6,tile:0x554847,sill:white,boards:gutter)
+        terrace(w,154791407,gabled,[0,12.04],0,7.8,5.0,7.5,k,[[.up(1.8,1.7),.up(4.8,0.9),.up(7.4,0.9),.up(10.2,1.7),.down(1.8,1.9),.down(10.2,1.9),.down(7.4,0.9),.door(4.8,0x2f4a3a),.porch(4.8)]])
+    }
+    /// No. 49, Southern Road: an L of brown brick with its door in the corner.
+    static func number49(_ w:World) {
+        let id=154792749, brick=0x947968, k=Look(wall:brick,tile:0x554847,sill:white,boards:white)
+        let s=block(w,id,fortyNine,0,11.72,0,5.9,4.9,7.2,k)
+        for x in [7.4,10.2] {casement(s,x,1.25,3.5,4.6,k);casement(s,x,1.25,0.95,2.1,k)}
+        s.door(5.9,0.9,2.06,0x8c2a26,white,glazed:1.2,light:false,room:.home);s.f.box(5.9,0.45,1.5,0.9,2.25,2.37,white);s.done()
+        let g=Shell(w,id,wing49.o,wing49.at(5.4,0));g.m.offset=w.survey.height(wing49.at(2.7,0))+0.1
+        g.walls(4.9,5.2,brick);g.gable(0,g.w,4.9,7.1,6.2,0x554847,brick,boards:white,over:0.2)
+        for x in [1.45,3.95] {casement(g,x,1.2,3.5,4.6,k);casement(g,x,1.2,0.95,2.1,k)};g.done()
+        // The low brick store at the south end.
+        let e=Shell(w,id,fortyNine.at(11.72,-1.0),fortyNine.at(13.4,-1.0));e.m.offset=w.survey.height(fortyNine.at(12.5,-1))+0.1
+        for (d,o) in [(0.0,1.0),(3.6,-1.0)] {e.face([e.at(0,d,-0.6),e.at(e.w,d,-0.6),e.at(e.w,d,2.0),e.at(0,d,2.7)],brick,e.out*o)}
+        e.face([e.at(e.w,0,-0.6),e.at(e.w,3.6,-0.6),e.at(e.w,3.6,2.0),e.at(e.w,0,2.0)],brick,v(e.u,0))
+        e.face([e.at(0,-0.15,2.75),e.at(0,3.75,2.75),e.at(e.w+0.15,3.75,2.0),e.at(e.w+0.15,-0.15,2.0)],0x554847,V(0,1,0));e.done()
+        rear(w,id,fortyNine,[0,5.8,11.72],-5.9,4.9,k)
+    }
+    static func garage49(_ w:World) {
+        let s=Shell(w,9000001129,store49.at(0,0),store49.at(3.68,0));s.m.offset=w.survey.height(store49.at(1.8,0))+0.1
+        s.walls(2.35,6.4,0x947968);s.f.box(s.w/2,-3.2,s.w+0.2,6.6,2.35,2.52,0xe8e6de);s.face([s.at(0,0,2.53),s.at(s.w,0,2.53),s.at(s.w,6.4,2.53),s.at(0,6.4,2.53)],0x747676,V(0,1,0))
+        s.f.box(s.w/2,0.03,2.5,0.08,-0.4,2.1,white);for i in 1..<6 {s.f.box(s.w/2,0.08,2.4,0.012,0.35*Double(i)-0.01,0.35*Double(i)+0.01,0xc9c7c0)};s.done()
+    }
+    static func cornerGround(_ w:World) {
+        // Gravel in front of the pair, divided by a low fence.
+        let q=[hipped.at(-0.6,0.9),hipped.at(17.4,0.9),P(-196.9,103.4),P(-201.8,98.4),P(-210.6,89.6)]
+        LocalStreets.pave(w,q,0.05,0xd3c2a3,.stone,market:false);Areas.cover(q)
+        let stone=0xa98b65
+        Priestend.rubbleWall(w,[P(-208.2,92.9),P(-202.4,98.8)],1.15,stone,crested:true)
+        Priestend.rubbleWall(w,[P(-199.4,101.8),P(-196.5,104.7)],1.15,stone,crested:true)
+        timberFence(w,[hipped.at(7.7,1.6),hipped.at(7.7,8.0)],0.9,0x8a7a62)
+        // Panels along the close: weathered by the pair, taller behind it.
+        timberFence(w,[P(-196.3,104.8),P(-191.6,103.2),P(-185.0,85.0)],1.1,0x8a7a62);timberFence(w,[P(-185.0,85.0),P(-179.5,69.8),P(-190.6,65.8)],1.75,0x8f7a5c)
+        timberFence(w,[P(-181.0,101.3),P(-181.9,104.0)],1.5,0xb07a50,trellis:true);timberFence(w,[P(-182.3,105.2),P(-183.0,107.2),P(-180.7,113.4),P(-173.4,121.3)],1.5,0xb07a50,trellis:true)
+        LocalStreets.pave(w,[P(-182.6,104.0),P(-182.9,105.1),fortyNine.at(6.5,0.1),fortyNine.at(5.3,0.1)],0.055,0xaba18e,.stone,market:false)
+        for (x,z) in [(-198.2,101.4),(-193.6,102.0)] {
+            let s=Shell(w,0,P(x-0.8,z),P(x+0.8,z));s.m.offset=w.survey.height(P(x,z))
+            s.leaves([(0.3,0,0.6),(1.3,0,0.6),(0.8,0.2,1.2),(0.8,-0.2,1.6)],0.75,150,[0x4c6b35,0x3d5a2c,0x557a3a]);s.done()
+        }
     }
 }

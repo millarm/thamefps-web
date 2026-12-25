@@ -129,6 +129,8 @@ PLAIN = {
     "Glazing.swift": [("precondition(img.width==6144 && img.height==((probes.count+3)/4)*512)", "precondition(img.width==6144)")],
     # The drone's mirror has room for 6,144 fronts, which the added streets now pass. There is no drone here.
     "DroneMirror.swift": [("precondition(key>=0 && key/texture.width < texture.height-256)", "precondition(key>=0)")],
+    # Garden shrubs on ground that is now paved.
+    "Foliage.swift": [("if LeaTerrace.onDrive(p) || Areas.covered(p,t.radius*0.6) {", "if LeaTerrace.onDrive(p) || TudorShrubs.at(p) || Areas.covered(p,t.radius*0.6) {")],
     "Paving.swift": [("private var nodes=[Pelican.Lamp", "var nodes=[Pelican.Lamp")],
     # The added cars have no cells in the reflection picture, which the web page does not use.
     "Vehicles.swift": [("precondition((try? JSONDecoder().decode([V].self,from:data))==probes,\"Rebuild vehicle reflections with bash build.sh --bake-cars\")", "_=data"),
