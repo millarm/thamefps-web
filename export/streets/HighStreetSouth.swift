@@ -95,42 +95,62 @@ enum HighStreetSouth {
 
     // MARK: The gabled house that stands forward
 
-    /// A long range end-on to the road. The gable that people see looks east, over the wide pavement.
+    /// No. 21: a range along the road and a taller cross-wing, in cream render with dark trim.
     static func gabledHouse(_ w:World) {
-        let away=P(-6.8,12.2)
-        let s=Shell(w,timbered,P(-128.3,-102.3),P(-134.2,-107.0),side:away), W=s.w
-        range(s,13.6,4.2,7.45,white,orange,boards:oak)
-        // Inferred: no photograph shows the end that faces the road.
-        s.casement(W*0.5,1.8,2.85,3.85,3,1,3,oak);s.casement(W*0.3,1.5,0.9,2.0,3,1,3,oak);s.door(W*0.72,0.92,2.1,oak,oak,light:false,room:.home)
-        s.band(0,W,2.35,0.13,0x7b4a3c);s.plinth(0.3,black);s.chimney(W/2,5.6,6.7,9.3,2,width:0.95,brick:0xb36343)
+        let trim=0x4a3b40, wall=0xf0dcb8, corner=P(-125.3,-100.4), inner=P(-130.3,-103.5)
+        let s=Shell(w,timbered,corner,inner,side:P(-2.4,4.4)), W=s.w, deepth=5.0, eave=4.5
+        s.walls(eave,deepth,wall);s.roof(eave,6.6,deepth,clay,wall,over:0.2)
+        for x in [2.05,3.95] {
+            s.gable(x-0.72,x+0.72,eave,6.3,2.6,clay,wall,boards:trim,fancy:true,over:0.22,left:4.95,right:4.95)
+            s.window(x,0.95,0.9,2.4,1,2,trim);s.window(x,0.92,3.3,4.72,1,2,trim)
+        }
+        porch(s,5.1,trim);s.door(5.1,0.88,2.1,0x33292c,trim,light:false,step:0.2,room:.home)
+        s.band(0,W,-0.6,1.2,0x5a4848,out:0.03);s.pipe(1.2,0,4.3,wall);s.pipe(3.1,0,4.3,wall);s.chimney(1.7,deepth*0.62,6.2,7.6,2,width:0.8,brick:0xb36343)
         s.done()
-        let g=beside(s,P(-127.7,-96.0),P(-125.3,-100.4)), G=g.w
-        g.walls(3.95,5.6,white);g.gable(0,G,3.95,6.55,5.6,orange,white,boards:oak,over:0.32)
-        g.band(0,G,2.12,0.12,0x7b4a3c)
-        g.bay(G/2,1.95,0.42,2.95,3.95,oak,6,3,cap:orange,skirt:0.3,cant:0.6,capRise:0.4)
-        for x in [1.5,3.6] {g.casement(x,1.0,0.85,1.85,2,2,3,oak)}
-        g.plinth(0.3,black);g.done()
-        // Inferred: the short wall between the gable and the range, which faces the road.
-        let n=beside(s,P(-125.3,-100.4),P(-128.3,-102.3))
-        n.casement(1.7,1.2,0.9,1.95,2,2,3,oak);n.band(0,n.w,2.12,0.12,0x7b4a3c);n.plinth(0.3,black);n.done()
+        // Its end, with an oriel, looks east over the wide pavement.
+        let g=beside(s,P(-127.7,-96.0),corner), G=g.w
+        g.gable(0.05,G-0.05,eave,6.6,0.1,clay,wall,boards:trim,fancy:true,over:0.34)
+        g.bay(G/2,1.95,0.42,2.95,4.0,trim,6,3,cap:clay,skirt:0.3,cant:0.6,capRise:0.4)
+        g.casement(1.2,0.8,0.95,2.1,1,2,3,trim);g.casement(3.6,1.0,0.95,2.1,2,2,3,trim);g.band(0,G,-0.6,1.2,0x5a4848,out:0.03);g.done()
+        // The cross-wing.
+        let away=P(-6.8,12.2), k=beside(s,P(-130.1,-104.9),P(-134.2,-107.0),side:away), K=k.w, d=13.6, high=4.75, apex=7.7
+        k.walls(high,d,wall);k.gable(0,K,high,apex,d,clay,wall,boards:trim,fancy:true,over:0.35)
+        k.face([k.at(0,d,high),k.at(K,d,high),k.at(K/2,d,apex)],wall,-k.out)
+        for (x,wide) in [(K/2-0.62,0.36),(K/2,0.88),(K/2+0.62,0.36)] {k.window(x,wide,1.0,2.65,1,2,trim)}
+        k.window(K/2,0.82,3.5,4.95,1,2,trim);k.window(K/2,0.62,5.75,6.6,1,1,trim)
+        k.band(0,K,-0.6,1.2,0x5a4848,out:0.03);k.pipe(K-0.1,0,4.5,wall);k.done()
         // Inferred: a low roof fills the corner behind the shop next door.
         let c=beside(s,P(-129.5,-92.8),P(-127.7,-96.0))
-        c.walls(3.4,4.2,white);c.face([c.at(0,0,3.4),c.at(c.w,0,3.4),c.at(c.w,4.2,4.4),c.at(0,4.2,4.4)],orange,V(0,1,0));c.done()
+        c.walls(3.4,4.2,wall);c.face([c.at(0,0,3.4),c.at(c.w,0,3.4),c.at(c.w,4.2,4.4),c.at(0,4.2,4.4)],orange,V(0,1,0));c.done()
+    }
+    /// A steep tiled hood on brackets over a door.
+    static func porch(_ s:Shell,_ x:Double,_ trim:Int) {
+        let half=0.82, reach=0.75, low=2.3, top=3.3
+        for q in [-1.0,1] {
+            let edge=x+q*half
+            s.face([s.f.pos(edge,0,low),s.f.pos(edge,reach,low),s.f.pos(x,reach,top),s.f.pos(x,0,top)],clay,V(s.u.x*q,1,s.u.y*q))
+            s.face([s.f.pos(edge,0,low-0.04),s.f.pos(edge,reach,low-0.04),s.f.pos(x,reach,top-0.04),s.f.pos(x,0,top-0.04)],trim,V(0,-1,0))
+            s.board(P(edge,low),P(x,top),reach+0.02,0.17,0.04,trim,below:true)
+            s.f.rod(s.f.pos(edge-q*0.1,0.04,1.75),s.f.pos(edge-q*0.1,reach-0.1,low-0.02),0.05,trim,6);s.f.box(edge-q*0.1,0.05,0.1,0.1,1.7,2.35,trim)
+        }
+        s.f.box(x,0.5,0.14,0.14,2.55,2.8,0x232326)
     }
 
-    // MARK: The low white shop
+    // MARK: The white shop, No. 19
 
     static func lowShop(_ w:World) {
-        let s=Shell(w,shop,P(-119.3,-90.6),P(-127.0,-95.6),side:P(-5.2,7.6)), f=s.f, W=s.w, charcoal=0x4b4e57
-        s.walls(4.55,7.6,paint);s.roof(4.55,7.6,7.6,mossy,paint)
-        s.door(0.8,0.86,2.15,joinery,light:false,room:.home);f.panel(0.8,0.06,0.24,1.45,1.72,0x344451)
-        s.fascia(1.15,6.0,2.75,3.3,charcoal,cornice:joinery)
-        f.box(3.6,0.02,4.75,0.09,-0.6,0.62,charcoal)
-        for x in [2.65,4.7] {s.window(x,1.75,0.8,2.5,5,5,charcoal,display:.reception)}
-        s.dormer(2.55,1.25,1.7,6.0,6.85,paint,mossy,2,2,rise:0.62,deep:1.6)
-        // Inferred beyond the shop sign, which is where the photograph ends.
-        s.window(7.6,1.1,0.9,2.2,3,4,joinery);s.dormer(6.9,1.25,1.7,6.0,6.85,paint,mossy,2,2,rise:0.62,deep:1.6)
-        s.plinth(0.3,charcoal);s.pipe(W-0.1,0,4.3);s.done()
+        let s=Shell(w,shop,P(-119.3,-90.6),P(-127.0,-95.6),side:P(-5.2,7.6)), f=s.f, W=s.w, charcoal=0x4b4e57, eave=4.75
+        s.walls(eave,7.6,paint);s.roof(eave,7.7,7.6,mossy,paint)
+        s.door(0.65,0.8,2.15,joinery,light:false,room:.home);f.panel(0.65,0.06,0.24,1.45,1.72,0x344451)
+        s.fascia(1.5,8.1,2.55,3.1,charcoal,cornice:joinery)
+        // Two small-paned windows on each side of the shop door.
+        for (x,wide) in [(3.25,1.95),(6.75,1.7)] {
+            f.box(x,0.02,wide+0.5,0.09,-0.6,0.6,charcoal);s.window(x,wide,0.75,2.15,6,5,joinery,z:0.08,display:.reception);f.box(x,0.12,wide+0.2,0.24,2.18,2.3,charcoal)
+        }
+        s.door(5.0,0.78,2.2,joinery,joinery,glazed:0.7,light:false)
+        s.casement(3.65,1.75,3.45,4.4,3,2,3,joinery);s.casement(7.35,1.5,3.45,4.4,3,2,3,joinery)
+        s.dormer(2.6,1.1,1.7,6.0,6.8,paint,mossy,2,3,rise:0.6,deep:1.6)
+        s.pipe(W-0.1,0,4.5);s.done()
         let r=beside(s,P(-137.3,-77.0),P(-132.1,-75.0),side:P(2.7,-7.2))
         range(r,12.6,3.9,6.6,paint,orange,boards:joinery);r.done()
     }
