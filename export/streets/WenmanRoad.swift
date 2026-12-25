@@ -21,7 +21,7 @@ enum WenmanRoad {
         case 729714164:solarWorks(w,b)
         case 766643785:darkWorks(w,b)
         case 766643786:darkOffice(w,b)
-        case 766642607,766642608,766642524,766642632:lowUnit(w,b)
+        case 766642607,766642608,766642524:lowUnit(w,b)
         case 766642522,766642523:hippedOffice(w,b)
         default:return false
         }
@@ -408,7 +408,7 @@ enum WenmanRoad {
     }
     // The aerial view shows these low units with long bands of windows.
     static func lowUnit(_ w:World,_ b:Building) {
-        dress(w,b,[766642607,766642632].contains(b.id) ? 0xc18961:0x9d5740,0xb3ada0) {i,s,h in
+        dress(w,b,b.id==766642607 ? 0xc18961:0x9d5740,0xb3ada0) {i,s,h in
             let gable=(w.roofs[b.id]!.vertices.count==7) && s.w<20
             s.f.box(s.w/2,0.06,s.w+0.1,0.16,h-0.28,h+0.04,gable ? 0xd9d6cc:0x6b6a65)
             if s.w<15.5 {

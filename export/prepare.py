@@ -98,6 +98,8 @@ PLAIN = {
         ("        Oxford.fit(&mapped,&fitted)\n", "        Oxford.fit(&mapped,&fitted)\n        Priestend.fit(&localSurvey)\n"),
         # The deeper stone of The Prebendal's gatehouse and lodge.
         ("        case 0xb6a993,0xc39d69,0xa98b65:", "        case 0xb6a993,0xc39d69,0xa98b65,0xc9994f,0xb5945f:"),
+        # Service roads and a track that have no kerbs.
+        ("        streets(network)\n", "        streets(EastLanes.open(network))\n"),
         ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
     ],
     "ChinnorArea.swift": [
@@ -126,6 +128,9 @@ PLAIN = {
     # The added cars have no cells in the reflection picture, which the web page does not use.
     "Vehicles.swift": [("precondition((try? JSONDecoder().decode([V].self,from:data))==probes,\"Rebuild vehicle reflections with bash build.sh --bake-cars\")", "_=data"),
                        ("precondition(atlas.width==columns*6*size && atlas.height==rows*size)", "precondition(atlas.width==columns*6*size)")],
+    # Two distant sheds by Howland Road that are now drawn close up.
+    "Terrain.swift": [("            let origin=roof[0][0], m=tile(P(origin.x,origin.z))\n", "            let origin=roof[0][0], m=tile(P(origin.x,origin.z))\n            if EastLanes.near(P(origin.x,origin.z)) {continue}\n")],
+    "Roads.swift": [("if length_squared(d)<1e-8 {continue}\n                let metres", "if length_squared(d)<1e-8 || EastLanes.gone((a+b)/2) {continue}\n                let metres")],
     "Deli.swift": [("PKey(floor($0/8))", "PKey(simdFloor($0/8))")],
     "Street.swift": [("text(name,q.x-width/2+8,q.y-40,22,teal)", "text(name,Double(q.x)-width/2+8,Double(q.y)-40,22,teal)")],
 }
