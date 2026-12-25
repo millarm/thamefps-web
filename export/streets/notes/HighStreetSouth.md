@@ -7,7 +7,7 @@ Eight buildings, from the rendered house by Bell Lane east to the chequered bric
 | 152495463 | Rendered Georgian house beside the cottage | Side wall towards the cottage: cream render, cornice, blind window, roundel and the two upper sashes. The Bell Lane front is the Mac game's own | The ground-floor sash is partly hidden by a tree. Spacing, the back wall and the chimney's depth |
 | 152495481 | Lancastrian Cottage, No. 22 | Gable, timbers, dormer, chimney, low wing, garden wall, gate, boarded side gate | Range behind the low wing, the back, exact line of the garden wall |
 | 152495551 | No. 21 | Road front with two half-dormers, tiled door hood and cross-wing; the end with its oriel; dark trim | The back, the low roof behind No. 19 |
-| 152495923 | Low white shop | Eaves, mossy roof, door, first dormer, grey sign and window up to the edge of the photograph | Everything west of the first shop window, the second dormer, the rear wing. The sign is left blank |
+| 152495923 | No. 19, white shop | Upper casements, one dormer, both shop windows, doors, mossy roof, grey sign | The rear wing. The sign is left blank |
 | 152496086 | Cream house with carriage arch | Whole front, dormer, chimneys, blue plaque | Back |
 | 152496173 | Three-storey red brick | Whole front, slate roof, chimneys | Back and west side. The signs carry no name because it cannot be read |
 | 152496203 | Thame House | Both gables, windows, arched openings, sign | Pattern of the joinery in the wide arch, side and back |
