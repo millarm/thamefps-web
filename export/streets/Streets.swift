@@ -5,7 +5,7 @@ import simd
 /// signs and furniture of Buttermarket and North Street.
 enum LocalStreets {
     static func add(_ town:inout Town) {
-        NorthStreet.add(&town);WenmanRoad.add(&town);SouthEstate.add(&town)
+        NorthStreet.add(&town);WenmanRoad.add(&town);SouthEstate.add(&town);EastLanes.fit(&town)
         // A large block off Bell Lane that has been cleared away.
         town.buildings.removeAll{$0.id==734240242}
         // The north end of MKM's shed has been taken down. The corners keep

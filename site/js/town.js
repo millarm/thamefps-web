@@ -195,11 +195,13 @@ export class Town {
     };
     this.nearCars = e.bodies.map(b => fleet(b.near, 60)); this.farCars = e.bodies.slice(0, 3).map(b => fleet(b.far, e.cars.length));
   }
-  parkCars(eye, view) {
-    const reach = this.quality.cars;
+  parkCars(eye) {
+    const reach = this.quality.cars; this.carBall ??= new THREE.Sphere(); this.carSpot ??= new THREE.Vector3();
     for (const f of [...this.nearCars, ...this.farCars]) f.list.length = 0;
     for (const c of this.cars) {
-      const d = Math.hypot(c[0] - eye.x, c[2] - eye.z, c[1] - eye.y); if (d > 900) continue;
+      const d = Math.hypot(c[0] - eye.x, c[2] - eye.z, c[1] - eye.y); if (d > (this.quality.phone ? 450 : 900)) continue;
+      // Cars out of view cost as much as those in view. Near ones still cast shadows.
+      if (d > 70 && !this.frustum.intersectsSphere(this.carBall.set(this.carSpot.set(c[0], c[1] + 0.8, c[2]), 2.6))) continue;
       const near = this.nearCars[c[7] % 12]; if (d < reach && near.list.length < 60) near.list.push(c); else this.farCars[c[7] % 3].list.push(c);
     }
     for (const f of [...this.nearCars, ...this.farCars]) {

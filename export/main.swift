@@ -36,8 +36,11 @@ func save(_ i:CGImage,_ name:String) throws {
     d.append(contentsOf:i.pixels)
     try d.write(to:URL(fileURLWithPath:name))
 }
+/// Shapes are known by their address, so each stays in memory. Otherwise a new
+/// one can land on an old address, and a distant car gets a detailed body.
+var held=[AnyObject]()
 func add(_ g:SCNGeometry)->Int? {
-    let id=ObjectIdentifier(g.sources.isEmpty ? g:g.sources[0] as AnyObject)
+    let source=g.sources.isEmpty ? g:g.sources[0] as AnyObject, id=ObjectIdentifier(source)
     if let old=shared[id] {return old}
     var data=[Float](), order=[UInt32]()
     if let plane=g as? SCNPlane {
@@ -67,7 +70,7 @@ func add(_ g:SCNGeometry)->Int? {
     }
     let m=Mesh(vertices:data.count/11,indices:order.count,vertexAt:out.count,indexAt:out.count+data.count*4)
     out.write(data);out.write(order)
-    meshes.append(m);shared[id]=meshes.count-1
+    meshes.append(m);shared[id]=meshes.count-1;held.append(source)
     return meshes.count-1
 }
 func look(_ m:SCNMaterial) throws->Int {

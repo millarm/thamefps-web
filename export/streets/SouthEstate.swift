@@ -59,6 +59,8 @@ enum SouthEstate {
     }
     /// Newly planted, with a clear stem below the crown.
     static let young=Set(points(numbers(SouthEstateData.trees)))
+    /// These houses are drawn whole, with their own paths and drives.
+    static func clear(_ fronts:inout [Int:Home]) {for h in houses {fronts[h.id]=nil}}
     static let solid:[[P]]=houses.map(\.plan)+[SouthEstateData.road,SouthEstateData.lane,SouthEstateData.drive].flatMap(triangles)
     /// Whether a tree in the older data can stay: not in a house, nor on a road or right beside it.
     static func keeps(_ p:P)->Bool {
