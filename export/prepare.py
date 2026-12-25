@@ -92,12 +92,15 @@ PLAIN = {
         ("+parkHedges+","+ElmsPark.hedges(parkHedges)+TownHedges.plants+ChinnorBridge.beds+"),
         ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        TownTones.start(mapped)\n        town=mapped\n"),
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
-        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),
-        ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        ChinnorBridge.clear(&fronts)\n        MoreStreets.clear(&fronts)\n        homes=fronts\n"),
+        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        SouthEstate.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),
+        ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        ChinnorBridge.clear(&fronts)\n        SouthEstate.clear(&fronts)\n        MoreStreets.clear(&fronts)\n        homes=fronts\n"),
         ("        for site in Outer.local.sites {fronts", "        Priestend.clear(&fronts)\n        for site in Outer.local.sites {fronts"),
         ("        Oxford.fit(&mapped,&fitted)\n", "        Oxford.fit(&mapped,&fitted)\n        Priestend.fit(&localSurvey)\n"),
         # The deeper stone of The Prebendal's gatehouse and lodge.
         ("        case 0xb6a993,0xc39d69,0xa98b65:", "        case 0xb6a993,0xc39d69,0xa98b65,0xc9994f,0xb5945f:"),
+        # The estate south of Jane Morbey Road and Wenman Road is outside the game's limit.
+        ("if !inside(p,town.boundary) || SouthernWorks.contains(p) {return false}", "if (!inside(p,town.boundary) && !SouthEstate.opens(p)) || SouthernWorks.contains(p) {return false}"),
+        ("var buildings: [Building]; let roads: [Road]", "var buildings: [Building], roads: [Road]"),
         # Service roads and a track that have no kerbs.
         ("        streets(network)\n", "        streets(EastLanes.open(network))\n"),
         ("        churchPavement(network)\n", "        churchPavement(network)\n        TownTones.keep=true;LocalStreets.ground(self);TownTones.keep=false\n"),
@@ -106,6 +109,17 @@ PLAIN = {
          "        let tone=TownTones.tone(tint,a), rgb=SIMD3<Float>(Float(tone>>16),Float((tone>>8)&255),Float(tone&255))/255\n"),
         ("        kerbCars()\n", "        TownFurniture.place(self)\n        kerbCars()\n"),
     ],
+    # Plain blocks that SouthEstate.swift replaces, trees in its houses and roads, and
+    # garden shrubs on ground that is now paved. EastLanes: two distant sheds by Howland
+    # Road that are now drawn close up.
+    "Terrain.swift": [("(Fringe.local.roofs+Wenman.local.roofs).enumerated() {", "(Fringe.local.roofs+Wenman.local.roofs).enumerated() where !SouthEstate.owns(roof) {"),
+        ("            let origin=roof[0][0], m=tile(P(origin.x,origin.z))\n", "            let origin=roof[0][0], m=tile(P(origin.x,origin.z))\n            if EastLanes.near(P(origin.x,origin.z)) {continue}\n")],
+    "Foliage.swift": [("if LeaTerrace.onDrive(p) || Areas.covered(p,t.radius*0.6) {", "if LeaTerrace.onDrive(p) || TudorShrubs.at(p) || Areas.covered(p,t.radius*0.6) {"),
+        ("for tree in groves[key] ?? [] {", "for tree in groves[key] ?? [] where SouthEstate.keeps(P(tree.x,tree.y)) {"),
+        ("if SouthernWorks.contains(crown) {continue}", "if SouthernWorks.contains(crown) || !(SouthEstate.keeps(crown) || SouthEstate.young.contains(crown)) {continue}"),
+        ("let forecourt=Corbetts.stems.contains(crown)", "let forecourt=Corbetts.stems.contains(crown) || SouthEstate.young.contains(crown)")],
+    # Its south edge is 150 m beyond the walking grid.
+    "Walk.swift": [("static let width=8000, height=5800,", "static let width=8000, height=6200,")],
     "ChinnorArea.swift": [
         ("filter { a,b in\n            abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5 && abs(a.x-b.x)>3 && (left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4)",
          "filter { (a:P,b:P)->Bool in\n            let level=abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5, wide=abs(a.x-b.x)>3\n"
@@ -130,17 +144,18 @@ PLAIN = {
     "Glazing.swift": [("precondition(img.width==6144 && img.height==((probes.count+3)/4)*512)", "precondition(img.width==6144)")],
     # The drone's mirror has room for 6,144 fronts, which the added streets now pass. There is no drone here.
     "DroneMirror.swift": [("precondition(key>=0 && key/texture.width < texture.height-256)", "precondition(key>=0)")],
-    # Garden shrubs on ground that is now paved.
-    "Foliage.swift": [("if LeaTerrace.onDrive(p) || Areas.covered(p,t.radius*0.6) {", "if LeaTerrace.onDrive(p) || TudorShrubs.at(p) || Areas.covered(p,t.radius*0.6) {")],
     "Paving.swift": [("private var nodes=[Pelican.Lamp", "var nodes=[Pelican.Lamp")],
     # The added cars have no cells in the reflection picture, which the web page does not use.
     "Vehicles.swift": [("precondition((try? JSONDecoder().decode([V].self,from:data))==probes,\"Rebuild vehicle reflections with bash build.sh --bake-cars\")", "_=data"),
                        ("precondition(atlas.width==columns*6*size && atlas.height==rows*size)", "precondition(atlas.width==columns*6*size)")],
-    # Two distant sheds by Howland Road that are now drawn close up.
-    "Terrain.swift": [("            let origin=roof[0][0], m=tile(P(origin.x,origin.z))\n", "            let origin=roof[0][0], m=tile(P(origin.x,origin.z))\n            if EastLanes.near(P(origin.x,origin.z)) {continue}\n")],
     "Deli.swift": [("PKey(floor($0/8))", "PKey(simdFloor($0/8))")],
     "Street.swift": [("text(name,q.x-width/2+8,q.y-40,22,teal)", "text(name,Double(q.x)-width/2+8,Double(q.y)-40,22,teal)")],
 }
+
+# A second entry for a file would silently replace the first, as when two branches meet.
+keys = re.findall(r'^    "(\w+\.swift)": \[', pathlib.Path(__file__).read_text(), re.M)
+if len(keys) != len(set(keys)):
+    sys.exit("PLAIN has two entries for " + max(keys, key=keys.count))
 
 
 def plain(name, s):

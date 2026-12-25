@@ -3,7 +3,7 @@ export class Plan {
   constructor(town, small, large) {
     this.town = town; this.small = small; this.large = large; this.zoom = 1; this.cx = 0; this.cz = 0;
     const m = town.map; this.named = m.roads.filter(r => r.n);
-    const scale = this.scale = town.quality.phone ? 1 : 1.4, w = this.w = 3100, h = this.h = 2240, sheet = this.sheet = document.createElement('canvas');
+    const scale = this.scale = town.quality.phone ? 1 : 1.4, w = this.w = 3100, h = this.h = 2400, sheet = this.sheet = document.createElement('canvas');
     sheet.width = w * scale; sheet.height = h * scale;
     const c = sheet.getContext('2d'); c.scale(scale, scale); c.translate(1550, 1100);
     c.fillStyle = '#dfe3c6'; c.fillRect(-1550, -1100, w, h);
@@ -53,7 +53,7 @@ export class Plan {
   }
   view() { const k = Math.min(2, devicePixelRatio || 1), b = this.large, w = b.clientWidth * k, h = b.clientHeight * k; return { k, w, h, f: Math.min(w / this.w, h / this.h) * this.zoom }; }
   open(ride) { this.zoom = innerWidth < 700 ? 3.2 : 1.7; this.cx = ride.x; this.cz = ride.z; this.draw(ride); }
-  hold() { const { w, h, f } = this.view(), mx = Math.max(0, this.w / 2 - w / f / 2), mz = Math.max(0, this.h / 2 - h / f / 2); this.cx = Math.max(-mx, Math.min(mx, this.cx)); this.cz = Math.max(20 - mz, Math.min(20 + mz, this.cz)); }
+  hold() { const { w, h, f } = this.view(), mx = Math.max(0, this.w / 2 - w / f / 2), mz = Math.max(0, this.h / 2 - h / f / 2); this.cx = Math.max(-mx, Math.min(mx, this.cx)); this.cz = Math.max(100 - mz, Math.min(100 + mz, this.cz)); }
   draw(ride) {
     this.hold(); const { k, w, h, f } = this.view(), b = this.large; b.width = w; b.height = h;
     const c = b.getContext('2d'); c.fillStyle = '#dfe3c6'; c.fillRect(0, 0, w, h);

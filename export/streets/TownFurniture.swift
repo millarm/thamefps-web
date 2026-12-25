@@ -42,6 +42,8 @@ enum TownFurniture {
 
     static func place(_ w:World) {
         let roads=w.town.roads.filter{$0.pavedPath==nil && $0.parkWalk==nil && $0.grass != true && $0.width>=3}
+        // This estate has lamps and cars of its own.
+        func bare(_ r:Road)->Bool {!SouthEstate.holds(r.points[r.points.count/2])}
         let gates=Dictionary(grouping:TownDrives.gates){PKey(floor($0.p/20))}
         func around<T>(_ map:[PKey:[T]],_ p:P)->[T] {
             let k=PKey(floor(p/20))
@@ -86,7 +88,7 @@ enum TownFurniture {
             return nil
         }
         var lamps=0
-        for (i,r) in roads.enumerated() where !r.name.isEmpty && !unlit.contains(r.name) {
+        for (i,r) in roads.enumerated() where !r.name.isEmpty && !unlit.contains(r.name) && bare(r) {
             let tall=r.width>=6.8, gap=tall ? 38.0:34.0
             walk(r,3) {q,u in
                 guard !posts.contains(where:{distance($0,q)<gap}) else {return}
@@ -181,7 +183,7 @@ enum TownFurniture {
                 return distance(p,a+e*t)<3.2
             }
         }
-        for (i,r) in roads.enumerated() where !r.name.isEmpty && r.width>=5.4 && !empty.contains(r.name) {
+        for (i,r) in roads.enumerated() where !r.name.isEmpty && r.width>=5.4 && !empty.contains(r.name) && !SouthEstate.holds(r.points[r.points.count/2]) {
             let rate=busy[r.name] ?? 1.1, both=r.width>=6.8, step=5.7
             var left=step
             for (a,b) in zip(r.points,r.points.dropFirst()) {
