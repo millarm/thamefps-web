@@ -173,6 +173,14 @@ enum TownFurniture {
 
     static func cars(_ w:World,_ roads:[Road],_ gateNear:(P,P,Double,Double)->Bool,_ junction:(P,Int,Double)->Bool) {
         var parked=w.kerbSites.map(\.p)+w.vehicles.cars.map(\.p), count=0
+        // A car does not stand where a footpath meets the road.
+        let paths=w.town.roads.filter{$0.width<3}.flatMap{Array(zip($0.points,$0.points.dropFirst()))}
+        func path(_ p:P)->Bool {
+            paths.contains{a,b in
+                let e=b-a, t=min(1,max(0,dot(p-a,e)/max(length_squared(e),1e-9)))
+                return distance(p,a+e*t)<3.2
+            }
+        }
         for (i,r) in roads.enumerated() where !r.name.isEmpty && r.width>=5.4 && !empty.contains(r.name) {
             let rate=busy[r.name] ?? 1.1, both=r.width>=6.8, step=5.7
             var left=step
@@ -192,7 +200,7 @@ enum TownFurniture {
                             let c=p+u*x+n*z
                             return abs(w.streetRise(c)-0.05)<0.012 && w.clear(c)
                         }}
-                        guard fits, w.streetRise(p+n*1.35)>0.1, !gateNear(p,u,4.2,8), !junction(p,i,7),
+                        guard fits, w.streetRise(p+n*1.35)>0.1, !path(p), !gateNear(p,u,4.2,8), !junction(p,i,7),
                               !w.busStops.contains(where:{distance($0.p,p)<14}), !w.refuges.contains(where:{distance($0.centre,p)<16}),
                               !viewpoints.contains(where:{distance($0.p,p)<6}), RoadBridge.nearby(p)==nil,
                               !parked.contains(where:{c in let d=c-p;return length(d)<5.5 || (!both && length(d)<11 && abs(dot(d,n))>1)}) else {continue}
