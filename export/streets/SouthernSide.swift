@@ -306,6 +306,8 @@ enum SouthernSide {
         }
         // Opposite No. 1, before the first drive on the west side.
         rubble(P(-176,-132),P(-191,-113.5),5.0,1.75)
+        // The brick wall beside the gate of No. 1, drawn in SouthernRoad.swift, stops the bike.
+        w.barrier(P(-174.9,-123.8),P(-177.8,-117.5),0.1)
         // The east side at the bend, broken by the drives of Nos 43 and 45.
         rubble(P(-221,34),P(-222.5,51),-5.0,1.15)
         rubble(P(-222.5,61.5),P(-208,88.5),-5.0,1.15)
