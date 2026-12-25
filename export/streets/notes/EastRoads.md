@@ -15,13 +15,15 @@ Eleven places that a comparison with street photographs found wrong. Plans come 
 | Newbarn Close | Pale workshop with a green fascia, a lane between boards and a brick wall | 766655149 rebuilt, with fences and parking |
 | Horseshoes Place | Lane between a board fence and a hedge, brick homes beyond | Fence, hedge and brick walls |
 | Charles Jones Road | Separate houses. One is cream render with buff quoins, a dark roof and a bay on both floors, the next is red brick, both with the door on the left under a lean-to. Paved fronts | 9600000015 and 9640000543 drawn as two houses, garages behind, paved parking on the road |
-| Howland Road | Brown brick garden wall, homes behind, white and blue sheds and offices, blue palisade fence, green sign | All of these. Two plain distant sheds in the same place are left out |
+| Howland Road | Orange-red terrace with brick porches under one steep slope of tiles, below a grass bank with a low dark rail. White and blue sheds and offices, blue palisade fence, green sign | All of these. Two plain distant sheds in the same place are left out |
 | Cotmore Field | A gravel track with a field gate and rails, not a road | Track, rails, gate standing open. Kerbs, pavement and tarmac removed |
 
 ## Inferred
 
 - The Essex Road house is described as dark flint or roughcast; it is drawn as grey rubble.
 - The lower range beside the Chinnor Road corner house.
+- An earlier look at Howland Road mentioned a brick wall in front of the homes. The newer photographs show the rail, so the wall is not drawn. The fall of the bank is only what the ground survey gives.
+- The rails and gate at Cotmore Field come from an earlier look along the track. A view from Cotmore Gardens shows a close-boarded fence at the corner, which is not drawn.
 - Numbers and sizes of windows where not listed above, porch details, most colours, and all backs that no photograph shows.
 - Where each car, pallet and container stands, and container colours.
 - Heights and window rows of the Howland Road sheds and offices, and the wording on the green sign.
