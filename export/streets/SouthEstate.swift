@@ -88,6 +88,9 @@ enum SouthEstate {
 
     static func ground(_ w:World) {
         let asphalt=0x505054
+        // The barn in the field to the south comes from the distant scenery, which does not stop the bike.
+        let barn=[P(536.6,1102.0),P(542.4,1103.2),P(540.2,1111.2),P(534.2,1108.2)]
+        for i in 0..<4 {w.barrier(barn[i],barn[(i+1)%4],0.15)}
         for (s,h,tint,kind) in [(SouthEstateData.road,0.05,asphalt,SurfaceKind.asphalt),(SouthEstateData.lane,0.05,0x98675a,.stone),(SouthEstateData.walk,0.115,0x797977,.asphalt),
                                 (SouthEstateData.kerb,0.121,0x9c9486,.stone),(SouthEstateData.drive,0.056,0x98675a,.stone),(SouthEstateData.path,0.06,0xaba18e,.stone),(SouthEstateData.foot,0.045,0x88847e,.asphalt)] {
             for t in triangles(s) {pave(w,t,h,tint,kind)}
