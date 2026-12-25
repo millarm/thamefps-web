@@ -251,13 +251,28 @@ enum NorthStreet {
             s.face([s.f.pos(x+t*span*0.54-0.07,0.055,h),s.f.pos(x+t*span*0.54+0.07,0.055,h),s.f.pos(x+t*span*0.62+0.08,0.055,h+0.24),s.f.pos(x+t*span*0.62-0.08,0.055,h+0.24)],k%2==0 ? dark:0xc18961,s.out)
         }
     }
-    // The lower cottage at the north end of the pair. Its door is inferred.
+    // No. 24, the lower cottage at the north end of the pair. Its gable turns
+    // the corner into Friday Court.
     static func lowCottage(_ world:World,_ id:Int) {
-        let s=Shell(world,id,P(137.69,-97.08),P(137.87,-101.76)), w=s.w, wall=0xa05039, pale=0xf0eee7
+        let s=Shell(world,id,P(137.69,-97.08),P(137.87,-101.76)), w=s.w, wall=0x985a43, pale=0xf0eee7
         s.walls(4.55,6.7,wall);s.roof(4.55,6.6,6.7,slate,wall)
-        s.window(w*0.42,1.0,3.2,4.35,2,2,pale,head:.brick);s.window(w*0.42,1.2,0.9,2.15,3,2,pale,head:.brick)
-        s.door(w-0.75,0.88,2.15,0xf4f3ee,light:false,step:0.16)
-        s.plinth(0.35,0x34302f);s.pipe(w-0.1,0,4.4);s.done()
+        for x in [1.05,3.0] {s.window(x,0.9,3.3,4.4,2,2,pale)}
+        s.window(3.0,1.35,0.9,2.05,3,2,pale,head:.brick,trim:0xa65440)
+        s.door(1.05,0.86,2.1,0xf4f3ee,light:false,step:0.12,room:.home);arch(s,1.05,0.86,2.15,0xa65440)
+        for k in 0..<5 {let a=(Double(k)+0.5)*Double.pi/5;s.f.box(1.05+0.2*cos(a),0.05,0.09,0.02,1.62+0.2*sin(a),1.72+0.2*sin(a),0x344451)}
+        s.pipe(0.1,0,4.4);s.pipe(w-0.1,0,4.4)
+        // A brick planter under the window.
+        s.f.box(3.0,0.75,2.9,0.2,-0.5,0.42,wall);s.f.box(1.6,0.4,0.2,0.8,-0.5,0.42,wall);s.f.box(4.4,0.4,0.2,0.8,-0.5,0.42,wall)
+        s.leaves([(2.2,0.4,0.4),(2.8,0.4,0.42),(3.4,0.4,0.4),(3.9,0.4,0.4)],0.3,20,[0x4c6b35,0x5d7d3e])
+        s.done()
+        // The gable towards Friday Court has one narrow window.
+        let end=Shell(world,id,P(137.87,-101.76),s.a+s.u*w+s.back*6.7)
+        end.m.offset=s.base
+        end.window(4.7,0.4,1.1,2.0,1,2,pale,head:.brick,trim:0xa65440)
+        end.f.box(1.1,0.02,1.0,0.03,2.35,2.52,0xe9e4d8);end.f.sign("FRIDAY COURT",0.86,0.09,0.045,2.435,0x222222,1.1)
+        for x in [0.7,1.15] {end.f.box(x,0.06,0.4,0.14,0.5,1.2,0xe9e4d8)}
+        for (p,q) in [(P(-0.05,4.5),P(3.35,6.62)),(P(6.75,4.5),P(3.35,6.62))] {end.board(p,q,0.06,0.18,0.05,pale,below:true)}
+        end.done()
     }
 
     // The former Two Brewers: painted walls, old tiles and a tall end stack.
