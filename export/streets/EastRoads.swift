@@ -51,7 +51,7 @@ enum EastRoads {
         for (x,z,h) in [(1329.0,966.8,5.2),(1340.2,966.0,6.4),(1342.8,964.2,5.8)] {plant(x,z,h,1.6)}
     }
     static func clear(_ fronts:inout [Int:Home]) {
-        for id in [766648694,766648899,9600000015,9640000543,9640000542,9640000544,9321913586,9000000749,9800011011,766652372,766731148,766655149] {fronts[id]=nil}
+        for id in [766648694,766648899,9600000015,9640000543,9640000542,9640000544,9321913586,9000000749,9800011011,766652372,766731148,766655149,766645119,766645120] {fronts[id]=nil}
     }
     static var tidied=false
     static func draw(_ b:Building,_ w:World)->Bool {
@@ -73,6 +73,8 @@ enum EastRoads {
         case 766652372:towerHouse(w)
         case 766731148:gabledHouse(w)
         case 766655149:workshop(w,b)
+        case 766645119:porchTerrace(w,b.id,Row(P(1285.61,984.25),P(1300.98,970.54)))
+        case 766645120:porchTerrace(w,b.id,Row(P(1270.99,999.16),P(1286.79,985.63)))
         case 766642632:bandetUnit(w,b)
         default:return false
         }
@@ -444,8 +446,25 @@ enum EastRoads {
             }
         }
         w.barrier(p-P(1,0),p+P(1,0),0.1)
-        // Garden wall of the homes across the road.
-        brickWall(w,[P(1300.6,968.2),P(1303.0,971.6),P(1301.6,975.4),P(1290.2,986.2),P(1284,991.8),P(1273.2,1000.4)],1.75)
+        // A low dark rail along the verge before the homes across the road.
+        run(w,[P(1301.8,977.5),P(1291.8,987.4),P(1284.6,993.6),P(1275.2,1002.0)],1.9,.metal) {f,l,low,rise in
+            f.box(-l/2,0,0.07,0.07,low,rise+0.75,0x2b2f33)
+            for y in [0.38,0.7] {f.box(0,0,l,0.05,rise+y,rise+y+0.06,0x2b2f33)}
+        }
+    }
+    /// Three houses with brick porches under one steep slope of tiles.
+    static func porchTerrace(_ w:World,_ id:Int,_ r:Row) {
+        let k=Look(wall:0xb47054,tile:0x5a4a42,sill:0x8a4a38,boards:white), cuts=[0,6.9,13.8,20.7], eave=4.6, peak=6.8
+        let s=RooksLane.block(w,id,r,0,20.7,0,7.4,eave,peak,k)
+        for i in 0..<3 {
+            let l=cuts[i], paint=[0xe9e9e2,0x2f7f86,0xe9e9e2][i]
+            leanTo(s,l+0.5,l+2.5,1.35,0x5a4a42,0xb47054,paint,left:true)
+            for x in [1.6,5.0] {s.casement(l+x,1.1,3.45,eave-0.1,2,1,1,white)}
+            RooksLane.fill(s,l,eave,k,[.down(4.8,1.6)])
+            if i>0 {s.pipe(l,0,eave-0.3)}
+        }
+        rooflights(s,[3.4,10.3,17.2],1.9,eave,peak,3.7);s.done()
+        RooksLane.rear(w,id,r,cuts,-7.4,eave,k)
     }
 
     // MARK: Ground
