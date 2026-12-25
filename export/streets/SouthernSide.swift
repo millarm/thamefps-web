@@ -2,16 +2,15 @@ import Foundation
 import simd
 
 /// The rest of Southern Road: the stone cottage and barn near Chinnor Road, the
-/// old library opposite, the corner houses by the roundabout and Mitchell
-/// Close, and the garden walls. Evidence is in notes/SouthernSide.md.
+/// old library opposite, the corner house at Mitchell Close, and the garden walls. Evidence is in notes/SouthernSide.md.
 enum SouthernSide {
-    static let cottage=1063312940, barn=9316128138, library=9000001202, white=9000001200, terrace=9000001139, corner=152401490
+    static let cottage=1063312940, barn=9316128138, library=9000001202, white=9000001200, corner=152401490
     static let whiteLow=9800011017, cornerLow=9800000001
     static let red=0xa9624b, modern=0xa65a3f, header=0x8f8782, stone=0xa98b65, grey=0xb6a993, slate=0x4e5056, plain=0x593a30, soldier=0x964f3a
     static let black=0x26262a, joinery=0xf3f1ec, mahogany=0x4a251d, render=0xeee9df, coping=0x8a4a38
 
     static func clear(_ fronts:inout [Int:Home]) {
-        for id in [cottage,barn,library,white,terrace,corner] {
+        for id in [cottage,barn,library,white,corner] {
             guard let h=fronts[id] else {continue}
             fronts[id]=Home(a:h.a,b:h.b,splits:h.splits,style:h.style,runs:h.runs.map{_ in 0},drives:h.drives,marston:h.marston,garageRun:h.garageRun,wing:h.wing,door:h.door,doors:h.doors)
         }
@@ -33,7 +32,6 @@ enum SouthernSide {
         case barn:oldBarn(w);pairBeyond(w)
         case library:oldLibrary(w)
         case white:whiteHouse(w)
-        case terrace:roundaboutHouses(w)
         case corner:mitchellCorner(w)
         // The low parts at the back, drawn with their houses.
         case whiteLow,cornerLow:break
@@ -230,32 +228,8 @@ enum SouthernSide {
         s.done()
     }
 
-    // MARK: The corner houses
+    // MARK: The corner of Mitchell Close
 
-    /// Nos 63 to 67: a lower hipped house at the roundabout, then a taller pair with a shared porch.
-    static func roundaboutHouses(_ world:World) {
-        let a=P(-128.73,174.58), b=P(-114.23,180.21), u=normalize(b-a), n=P(-u.y,u.x), brick=0xb06548, tile=0x5a4237, cream=0xe6d9bd
-        let l=Shell(world,terrace,a+u*0.4-n*3.0,a+u*5.2-n*3.0)
-        l.walls(4.6,6.6,brick);l.roof(4.6,6.6,6.6,tile,brick,left:1,over:0.3)
-        l.casement(2.75,1.25,3.3,4.35,2,2,2,joinery);l.casement(1.2,0.72,0.5,2.05,1,2,4,joinery)
-        SouthernRoad.wing(l,2.6,5.4,1.35,2.3,3.4,brick,tile,0x3a3431)
-        l.casement(3.95,1.45,0.75,2.1,2,3,3,joinery,z:1.37);l.pipe(0.12,0,4.4)
-        l.done()
-        let s=Shell(world,terrace,a+u*5.0-n*1.3,b-n*1.3), w=s.w, f=s.f, deep=8.6
-        s.m.offset=l.base
-        s.walls(4.85,deep,brick);s.roof(4.85,8.1,deep,tile,cream,over:0.3)
-        for x in [0.02,w-0.02] {f.box(x,0.03,0.12,0.1,-0.7,4.8,0x9a5239)}
-        for (x,width) in [(1.25,1.15),(3.05,0.55),(4.85,0.55),(9.2,1.1)] where x<w-0.6 {s.casement(x,width,width<1 ? 3.6:3.35,4.4,width<1 ? 1:2,1,1,joinery)}
-        // The oriel under a small white gable.
-        f.box(6.55,0.14,1.3,0.28,3.0,4.95,black);s.casement(6.55,1.12,3.25,4.6,2,1,1,joinery,z:0.3)
-        s.gable(5.8,7.3,4.85,5.65,2.2,tile,joinery,boards:black,z:0.3,over:0.15)
-        for x in [1.25,6.75,9.2] where x<w-0.6 {s.casement(x,1.1,0.95,2.0,2,1,1,joinery)}
-        canopy(s,2.35,7.5,1.25,2.35,3.05,tile,0x3b2b27)
-        s.door(3.15,0.9,2.05,joinery,glazed:1.1,light:false,room:.home);s.door(5.55,0.9,2.05,0x232427,black,light:false,room:.home)
-        f.box(4.4,0.55,1.3,1.1,-0.7,2.35,brick);s.pipe(0.3,0,4.7);s.pipe(7.75,0,4.7)
-        for x in [3.4,3.75] {s.chimney(x,3.0,7.3,8.3,0,width:0.16,brick:0xd8d6cf)}
-        s.done()
-    }
     /// The brick house at the corner of Mitchell Close, whose long roof comes down over the porch.
     static func mitchellCorner(_ world:World) {
         let k=normalize(P(0.464,-0.886)), out=P(-k.y,k.x), o=P(-215.46,-32.55), brick=0xb06548, clay=0x704739
@@ -340,7 +314,7 @@ enum SouthernSide {
         // The long wall of Sharman Beer Court, from the roundabout to the lane.
         let court=[P(-152.0,173.4),P(-145.5,172.0),P(-139.4,172.6),P(-129.0,183.2),P(-117.6,195.0),P(-106.2,207.2),P(-104.7,209.8),P(-107.0,221.0),P(-110.4,238.0)]
         Priestend.rubbleWall(w,court,1.6,grey,cap:0xa39a88)
-        // Brick round the garden of No. 63 and in front of its neighbours.
+        // Brick round the garden of No. 63.
         Priestend.rubbleWall(w,[P(-112.0,158.6),P(-124.6,158.2),P(-129.0,161.0),P(-130.0,166.0),P(-129.2,170.2),P(-127.0,172.0)],1.85,0xb06548,cap:coping)
         // The south side: tiled walls between the drives and garden paths.
         for (a,b,h) in [(P(-86.8,224.6),P(-79.4,231.8),0.75),(P(-73.4,235.0),P(-68.0,240.6),1.1),(P(-62.0,245.7),P(-59.8,247.9),1.1),

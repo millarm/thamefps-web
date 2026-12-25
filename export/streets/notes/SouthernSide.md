@@ -1,4 +1,4 @@
-# Southern Road: the cottage and barn, the old library, corner houses and garden walls
+# Southern Road: the cottage and barn, the old library, a corner house and garden walls
 
 A Street View comparison found these wrong. Street View was looked at again for the answers marked SV (April 2026 views, sizes by eye). House numbers come from sale listings.
 
@@ -9,9 +9,10 @@ A Street View comparison found these wrong. Street View was looked at again for 
 | Nos 80 and 82 | 9316128138, east part | Front and back seen in sale photographs |
 | No. 74 | 9000001200, 9800011017 | Garden side and front wall seen in sale photographs, heights near the lidar. The road front is inferred |
 | Old library | 9000001202 | Seen in a Geograph photograph of 2010, and SV shows the same building now. The far end is inferred. The sign is blank |
-| Nos 63 to 67 | 9000001139 | Fronts of Nos 63 and 65 seen in sale photographs. The rest is inferred. The low brick wall in front is left out, because the mapped outline stands too close to the pavement |
 | Corner of Mitchell Close | 152401490, 9800000001 | SV description only: orange-red brick, long roof down to one storey, gabled dormer, orange-brown door, block paving. Heights near the lidar. Window positions are inferred |
 | Green gate at No. 1 | in `SouthernRoad.swift` | SV: dark green, level with the front, in a brick wall. The wall's length is inferred |
+
+Nos 63 to 71 are drawn in `RooksLane.swift`. Only their garden wall is here.
 
 The survey joins the barn and Nos 80 and 82 in one block, 1.5 m behind its real front. `fit` replaces that outline. The widths come from floor plans on the listings, about 10.6, 4.9 and 5 m, and fill the surveyed length.
 
