@@ -4,7 +4,7 @@ About 5.7 km of tall garden wall and fence, 1.1 km of low front wall and 0.4 km 
 
 ## What is seen
 
-These come from notes made while looking at Google Street View in December 2025 and earlier years. Nothing was copied from it.
+These come from notes made on 25 December 2025 while looking at Google Street View, whose pictures have different dates. Nothing was copied from it.
 
 - **Brick walls about 2 m high:** Elms Road (north side), Astley Road, Glenham Road, Cheshire Road (north side), Tythrop Way (west side) and, lower, Kingsey Road (north side).
 - **Board fences:** Chowns Close, Pickenfield, Skippon Way, Orchard Close, Sedgemoor Drive and Sycamore Drive, where the panels are stained red.
