@@ -6,7 +6,7 @@
 
 - A street-by-street comparison in December 2025 found the brick too dark a red in shade and too bright an orange in sun, against brown, orange-brown and buff.
 - Brick in eight Geograph photographs of the town, sampled as a median, has a hue of about 20 to 25 degrees and a saturation of 0.48 to 0.63. The old paints drew sunlit walls at 0.65 to 0.69, and shaded walls at a hue of 352 to 7 degrees. The new ones draw sunlit walls at a hue of 24 to 30 degrees and 0.63 to 0.65, and shaded walls at about 13 degrees.
-- Brown brick on Windmill Road, Mitchell Close, Moat's Crescent and King's Close, buff-brown on Fleetwood Way, Skippon Way, Glenham Road and Gadge Close, and orange-brown on East Street, Pearce Way, Chinnor Road and Abingdon Close.
+- Brown brick on Windmill Road, Mitchell Close, Moat's Crescent and King's Close, buff-brown on Fleetwood Way, Skippon Way, Glenham Road, Gadge Close and Pearce Court, and orange-brown on East Street, Pearce Way, Chinnor Road and Abingdon Close.
 - The strong mustard upper floors on Windmill Road and East Street are pale brown render or buff.
 - Brick-paved roads at Offa Place, Hunt Road, Saxon Square and Whittle Road.
 
