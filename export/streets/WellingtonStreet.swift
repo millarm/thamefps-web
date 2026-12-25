@@ -18,7 +18,7 @@ enum WellingtonStreet {
     static let upper=Wellington.first+1
     static let backs=9000001046, charter=9000001040, charterAnnexe=9800000064, nineteen=202840402, cottages=9000001006, slab=9000001014
     static let corner=9321952908, cornerGarage=9322007895
-    static let southRange=9000001034, timbered=9322358003, alleyHouse=9000000791
+    static let southRange=9000001034, timbered=9322358003, alleyHouse=9000000791, yardBlock=9320262946, whiteEnd=9000000652
     static let takeaway=9000000789, endGarage=9000000788, garages=9800000201, workshop=9800000202
 
     // MARK: Outlines
@@ -45,7 +45,7 @@ enum WellingtonStreet {
         }
     }
     static func clear(_ fronts:inout [Int:Home]) {
-        for id in [backs,charter,nineteen,cottages,slab,corner,takeaway,southRange,timbered,alleyHouse] {
+        for id in [backs,charter,nineteen,cottages,slab,corner,takeaway,southRange,timbered,alleyHouse,yardBlock] {
             guard let h=fronts[id] else {continue}
             fronts[id]=Home(a:h.a,b:h.b,splits:h.splits,style:h.style,runs:h.runs.map{_ in 0},drives:h.drives,marston:h.marston,garageRun:h.garageRun,wing:h.wing,door:h.door,doors:h.doors)
         }
@@ -63,11 +63,12 @@ enum WellingtonStreet {
         case cornerGarage:doubleGarage(w)
         case southRange:brickRange(w)
         case timbered:halfTimber(w)
-        case alleyHouse:paleHouse(w)
+        case alleyHouse:alleyBrick(w)
+        case yardBlock:brownBlock(w,b.points)
         case takeaway:shopfront(w,b.points)
         case garages:lockups(w)
         case endGarage:endUnit(w)
-        case workshop:RooksLane.block(w,workshop,shedRow,0,12.1,2.7,5.5,2.6,4.3,Look(wall:old,tile:0x605f5e,boards:black)).done()
+        case workshop:lit(RooksLane.block(w,workshop,shedRow,0,12.1,2.7,5.5,2.6,4.3,Look(wall:old,tile:0x605f5e,boards:black)), openings:[1.8,4.6,7.4,10.2])
         default:return false
         }
         return true
@@ -125,23 +126,21 @@ enum WellingtonStreet {
         g.done();s.done()
     }
 
-    // MARK: Nos 2 to 8: rubble with brick dressings under old red tiles
+    // MARK: Nos 2 to 8: white to the street, rubble and brick to the gardens
 
     static func rubbleRow(_ w:World) {
         let r=Row(P(189.01,6.84),P(175.59,-5.83)), split=12.6, wide=18.45, deep=7.69
         for (x0,x1,e,top) in [(0.0,split,5.2,7.7),(split,wide,4.7,7.1)] {
             let s=RooksLane.block(w,backs,r,x0,x1,0,deep,e,top,Look(wall:stone,tile:clay,boards:black)), n=x0==0 ? 3:1, each=s.w/Double(n)
+            // The street front and the ends are painted white.
+            patch(s,0,s.w,-0.6,e-0.02,ivory);s.f.box(s.w/2,0.02,s.w,0.05,-0.6,0.22,black)
             for i in 0..<n {
                 let c=each*(Double(i)+0.5)
-                if i>0 {s.f.box(each*Double(i),0.012,0.3,0.05,-0.4,e-0.15,old)}
-                for (x,lo,hi) in [(c-0.75,e-1.55,e-0.42),(c+0.8,e-1.55,e-0.42),(c+0.8,0.95,2.1)] {
-                    s.quoins(x-0.5,lo,hi,old,-1);s.quoins(x+0.5,lo,hi,old,1)
-                    s.window(x,0.96,lo,hi,2,3,white,head:.brick,trim:old,sill:old)
-                }
-                s.quoins(c-1.25,-0.3,2.15,old,-1);s.quoins(c-0.35,-0.3,2.15,old,1)
-                s.door(c-0.8,0.84,2.1,[0x37534c,white,0x475465][i],white,light:false,room:.home)
+                for (x,lo,hi) in [(c-0.75,e-1.55,e-0.42),(c+0.8,e-1.55,e-0.42),(c+0.8,0.95,2.1)] {s.window(x,0.96,lo,hi,2,3,white,sill:0x9a8f80)}
+                s.door(c-0.8,0.84,2.1,0x8fa088,white,light:false,room:.home)
             }
-            s.quoins(0,-0.4,e-0.15,old,1);s.quoins(s.w,-0.4,e-0.15,old,-1)
+            let far=x0==0 ? r.at(0,-deep):r.at(wide,0), near=x0==0 ? r.at(0,0):r.at(wide,-deep)
+            ends(w,backs,far,near,s) {g in g.face([g.at(0,-0.01,-0.6),g.at(deep,-0.01,-0.6),g.at(deep,-0.01,e-0.03),g.at(deep/2,-0.01,top-0.03),g.at(0,-0.01,e-0.03)],ivory,g.out)}
             let stacks=x0==0 ? [0.35,each,each*2]:[0.45]
             for c in stacks {s.chimney(c,deep/2,top-0.7,top+1.35,2,width:0.8,brick:old)}
             ends(w,backs,r.at(x1,-deep),r.at(x0,-deep),s) {g in
@@ -329,7 +328,7 @@ enum WellingtonStreet {
         }
         s.done()
         let u=normalize(P(268.4,83.28)-P(284.87,98.6)), n=P(-u.y,u.x), k=P(268.4,83.28)-n*(deep-0.1)
-        let wing=RooksLane.block(w,southRange,Row(k,k-n*8.2),0,8.2,0,4.6,2.6,5.0,Look(wall:old,tile:clay,boards:black))
+        let wing=RooksLane.block(w,southRange,Row(k,k-n*8.2),0,8.2,0,4.6,2.6,5.0,Look(wall:0x754632,tile:moss,boards:black))
         for x in [2.2,5.8] {wing.casement(x,1.2,1.0,2.0,2,1,2)};wing.done()
     }
     /// Brick, with a half-timbered gable at each end of the main roof.
@@ -338,18 +337,19 @@ enum WellingtonStreet {
         let s=Shell(w,timbered,r.at(0,0),r.at(wide,0)), back=Shell(w,timbered,r.at(wide,-deep),r.at(0,-deep));back.m.offset=s.base
         s.m.offset=s.base;s.walls(e,deep,old)
         for g in [s,back] {
-            g.gable(0,wide,e,top,deep/2,moss,0xe8e5da,boards:oak,over:0.25)
+            g.gable(0,wide,e,top,deep/2,rust,0xe8e5da,boards:oak,over:0.25)
             func rise(_ x:Double)->Double {e+(top-e)*(1-abs(x-wide/2)/(wide/2))-0.12}
             g.studs(0.7,wide-0.7,e,top,oak,0.72,within:rise);g.f.box(wide/2,0.03,wide,0.07,e-0.1,e+0.08,oak);g.f.box(wide/2,0.03,wide*0.52,0.07,e+1.15,e+1.27,oak)
             for x in [2.1,6.5] {g.casement(x,1.55,3.4,4.6,3,1,1,sill:plum);g.casement(x,1.6,0.95,2.1,3,1,1,sill:plum)}
             g.door(4.3,0.92,2.1,g === s ? 0x37534c:white,white,glazed:1.2,light:false,room:.home)
         }
+        s.chimney(wide-0.9,deep*0.5,e+0.4,top+0.9,2,width:0.85,brick:old)
         back.done();s.done()
     }
-    /// The house at the end of the yard shows a white side to the alley.
-    static func paleHouse(_ w:World) {
+    /// The two-storey house across the alley from the yard.
+    static func alleyBrick(_ w:World) {
         let r=Row(P(438.39,222.03),P(432.0,230.75)), wide=10.81, e=4.6
-        let s=RooksLane.block(w,alleyHouse,r,0,wide,0,7.1,e,6.6,Look(wall:ivory,tile:slate,boards:black))
+        let s=RooksLane.block(w,alleyHouse,r,0,wide,0,7.1,e,6.6,Look(wall:red,tile:slate,boards:black))
         for x in [2.4,8.3] {s.casement(x,1.3,3.1,4.2,2,1,1);s.casement(x,1.4,0.95,2.1,2,1,1)}
         s.door(5.3,0.9,2.1,0x475465,white,light:false,room:.home);s.done()
     }
@@ -413,35 +413,36 @@ enum WellingtonStreet {
     }
     static func doubleGarage(_ w:World) {
         let r=Row(P(599.84,193.56),P(597.06,198.95)), s=RooksLane.block(w,cornerGarage,r,0,6.06,0,5.1,2.35,4.2,Look(wall:red,tile:moss,boards:0x4a3a33))
-        for x in [1.4,3.8] {s.f.box(x,0.02,2.2,0.06,0,2.12,0x211f20);for i in 1..<8 {s.f.panel(x-1.1+Double(i)*0.275,0.055,0.012,0.05,2.08,0x0f0e0f)}}
-        s.door(5.45,0.72,2.05,0x211f20,0x211f20,light:false,room:.home);s.done()
+        for x in [1.4,3.8] {s.f.box(x,0.02,2.2,0.06,0,2.12,0xe6e3da);for k in 1..<5 {s.f.panel(x,0.055,2.1,0.42*Double(k),0.42*Double(k)+0.02,0xbdb9ae)}}
+        s.door(5.45,0.72,2.05,white,white,light:false,room:.home);s.done()
     }
 
     // MARK: Gas Alley: the takeaway, the garages and the yard
 
     static func shopfront(_ w:World,_ p:[P]) {
-        let pale=0xb8bdbe, grey=0x8d9092, level=w.survey.height(P(438,196))+0.12, high=3.1
+        let pale=0xb8bdbe, grey=0x8d9092, wall=0xc9cac6, level=w.survey.height(P(438,196))+0.12, high=3.1
         for (a,b) in GreyhoundLane.sides(p) {
-            let s=Shell(w,takeaway,a,b);s.m.offset=level
-            s.face([s.at(0,0,-0.7),s.at(s.w,0,-0.7),s.at(s.w,0,high),s.at(0,0,high)],0xc9c4b4,s.out)
+            let s=Shell(w,takeaway,a,b), mid=(a+b)/2;s.m.offset=level
+            s.face([s.at(0,0,-0.7),s.at(s.w,0,-0.7),s.at(s.w,0,high),s.at(0,0,high)],wall,s.out)
             s.f.box(s.w/2,0.04,s.w+0.08,0.12,high-0.32,high+0.12,grey)
-            let mid=(a+b)/2
-            if s.w>8 && mid.x<440 {
-                // Yard side, with the shop at the street end.
-                let c=s.w-3.6
-                GreyhoundLane.glass(s,c-1.9,c+0.7,0.7,2.35,3,white,.home,z:0.03);s.door(c+1.5,0.92,2.2,white,white,glazed:0.8,light:false)
-                s.fascia(c-2.2,c+2.5,2.42,2.85,0x2f3b42,"THAME RECIPE",size:0.5)
-                for x in [2.2,5.4] {s.casement(x,1.4,1.1,2.1,2,1,1)}
-            } else if s.w>7 {s.casement(2.4,1.3,1.2,2.1,2,1,1);s.door(5.2,0.9,2.1,0x54575a,white,light:false,room:.home)}
+            if mid.x>442 && mid.y<190 {
+                // Glazed front towards Gas Alley, under an orange sign.
+                let x=s.w/2
+                GreyhoundLane.glass(s,x-3.2,x+0.9,0.55,2.35,4,white,.home,z:0.03);s.door(x+1.6,0.95,2.3,white,white,glazed:0.5,light:false)
+                GreyhoundLane.glass(s,x+2.25,x+3.4,0.55,2.35,1,white,.home,z:0.03)
+                s.fascia(x-3.4,x+3.6,2.42,2.92,0xd9772b,"THAME RECIPE",size:0.55)
+            } else if s.w>8 {for x in [2.6,8.2] {s.casement(x,1.2,1.2,2.1,2,1,1)}}
             s.done()
         }
         let s=Shell(w,takeaway,p[0],p[1]);s.m.offset=level
+        // Silver extract flue at the back.
+        s.f.rod(v(P(440.2,203.0),high),v(P(440.2,203.0),high+2.2),0.2,0xa9afb6,12);s.f.rod(v(P(440.2,203.0),high+2.2),v(P(440.2,203.0),high+2.35),0.28,0xa9afb6,12)
         // The street end is a dark flat roof. Pale sheets cover the rest.
         GreyhoundLane.fill(s,p,high+0.02,0x605f5e)
         GreyhoundLane.fill(s,[P(438.2,186.6),P(442.2,190.6),P(444.2,197.0),P(441.4,206.2),P(436.4,202.6),P(431.6,202.3),P(432.3,199.7)],high+0.35,pale)
         s.done()
     }
-    /// Eleven garages with white doors, under a pale sheet roof.
+    /// Eleven garages with grey doors, under a pale sheet roof.
     static func lockups(_ w:World) {
         let count=11, long=28.4, step=long/Double(count)
         for i in 0..<count {
@@ -449,22 +450,49 @@ enum WellingtonStreet {
             s.walls(2.3,5.2,old);s.face([s.at(-0.02,-0.2,2.34),s.at(s.w+0.02,-0.2,2.34),s.at(s.w+0.02,5.3,2.62),s.at(-0.02,5.3,2.62)],0xb8bdbe,up)
             s.face([s.at(0,5.2,2.3),s.at(s.w,5.2,2.3),s.at(s.w,5.2,2.62),s.at(0,5.2,2.62)],old,-s.out)
             s.f.box(s.w/2,0.12,s.w+0.02,0.2,2.14,2.36,0xd9d4c7)
-            s.f.box(s.w/2,0.03,2.2,0.06,0.02,2.04,0xe6e3da);for k in 1..<5 {s.f.panel(s.w/2,0.065,2.12,0.4*Double(k),0.4*Double(k)+0.02,0xbdb9ae)}
+            s.f.box(s.w/2,0.03,2.2,0.06,0.02,2.04,0x9a9fa2);for k in 1..<5 {s.f.panel(s.w/2,0.065,2.12,0.4*Double(k),0.4*Double(k)+0.02,0x757a7d)}
             s.f.box(s.w/2,0.08,0.14,0.05,0.86,0.92,black);s.done()
         }
     }
-    /// The taller unit between the garages and the street.
+    /// The brick unit between the garages and the street: two white doors to the yard
+    /// and a blank wall to the road.
     static func endUnit(_ w:World) {
         let a=P(433.58,179.04), b=P(431.01,184.79), s=Shell(w,endGarage,b,a), up=V(0,1,0), high=2.95
-        s.walls(high,6.45,0xc9c4b4);s.f.box(s.w/2,0.03,s.w+0.1,0.14,high-0.28,high+0.08,0x8d9092)
+        s.walls(high,6.45,red)
+        s.f.box(s.w/2,-3.2,s.w+0.12,6.6,high-0.3,high+0.03,white)
         s.face([s.at(-0.05,-0.08,high+0.05),s.at(s.w+0.05,-0.08,high+0.05),s.at(s.w+0.05,6.5,high+0.05),s.at(-0.05,6.5,high+0.05)],0xb8bdbe,up)
-        s.f.box(s.w/2,0.03,4.4,0.07,0.02,2.3,0xe6e3da);for k in 1..<6 {s.f.panel(s.w/2,0.07,4.3,0.38*Double(k),0.38*Double(k)+0.02,0xbdb9ae)}
+        for x in [s.w*0.27,s.w*0.73] {s.f.box(x,0.03,2.4,0.07,0.02,2.15,0xe6e3da);for k in 1..<5 {s.f.panel(x,0.07,2.3,0.42*Double(k),0.42*Double(k)+0.02,0xbdb9ae)}}
+        s.done()
+    }
+
+    static func lit(_ s:Shell,openings:[Double]) {for x in openings {s.casement(x,0.8,1.3,2.0,2,1,1)};s.done()}
+    /// Two storeys of brown brick under a flat roof, at the end of the yard.
+    static func brownBlock(_ w:World,_ p:[P]) {
+        let brown=0x754632, high=6.2, level=w.survey.height(p.reduce(P.zero,+)/Double(p.count))+0.15
+        for (a,b) in GreyhoundLane.sides(p) {
+            let s=Shell(w,yardBlock,a,b);s.m.offset=level
+            s.face([s.at(0,0,-0.8),s.at(s.w,0,-0.8),s.at(s.w,0,high),s.at(0,0,high)],brown,s.out);s.f.box(s.w/2,0.05,s.w+0.12,0.14,high-0.25,high+0.08,white)
+            if s.w>10 {
+                for x in [1.9,s.w/2,s.w-1.9] {s.casement(x,1.5,3.75,4.95,3,1,1)}
+                for x in [1.9,s.w-1.9] {s.casement(x,1.5,1.0,2.15,3,1,1)};s.door(s.w/2,0.95,2.1,0x475465,white,glazed:1.2,light:false,room:.home)
+            } else {s.casement(s.w/2,0.9,3.85,4.9,2,1,1)}
+            s.done()
+        }
+        let s=Shell(w,yardBlock,p[0],p[1]);s.m.offset=level;GreyhoundLane.fill(s,p,high+0.05,0x605f5e);s.done()
+    }
+    /// The brick house left of the takeaway has a white end wall.
+    static func paintedEnd(_ w:World) {
+        guard let b=w.survey.buildings.first(where:{$0.id==whiteEnd}), let roof=w.roofs[whiteEnd] else {return}
+        let s=Shell(w,whiteEnd,P(454.23,189.04),P(452.4,193.63)), wide=s.w, e=roof.base-0.05, top=roof.base+1.7
+        s.m.offset=w.survey.height(b.points.reduce(P.zero,+)/Double(b.points.count))
+        s.face([s.at(0,-0.012,-0.5),s.at(wide,-0.012,-0.5),s.at(wide,-0.012,e),s.at(wide/2,-0.012,top),s.at(0,-0.012,e)],ivory,s.out)
         s.done()
     }
 
     // MARK: Yard surface
 
     static func ground(_ w:World) {
+        paintedEnd(w)
         // Tarmac from the pavement round the takeaway to the houses behind.
         let areas:[[P]]=[
             [P(434.4,174.6),P(447.9,178.1),P(446.6,184.0),P(433.0,180.6)],

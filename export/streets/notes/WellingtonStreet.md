@@ -1,6 +1,6 @@
 # Wellington Street and Gas Alley
 
-Code: `export/streets/WellingtonStreet.swift`. Window sizes, door places, colours and heights are read by eye and approximate. A street view review listed the places that looked wrong. Street View itself was not available while they were drawn, so photographs and the aerial view were used instead.
+Code: `export/streets/WellingtonStreet.swift`. Window sizes, door places, colours and heights are read by eye and approximate. A street view review listed the places that looked wrong. Most of it was drawn from photographs and the aerial view. A later look at Street View (images of April 2026) corrected the places listed under it below.
 
 ## Seen in photographs
 
@@ -10,18 +10,29 @@ Code: `export/streets/WellingtonStreet.swift`. Window sizes, door places, colour
 - **Nos 2 to 8** (9000001046): the garden side only, at No. 2 and No. 8. Rubble, brick dressings, red tiles, stacks and the lower roof at No. 2.
 - **No. 19** (202840402): the garden front with four upper windows, bay, timber porch, slate roof and two stacks.
 - **Nos 27 to 35** (9000001006): each street front, with its paint, windows and door.
-- **No. 2 Wentworth Road** (9321952908, garage 9322007895): the front, porch roof, hung tiles, white ground floor and black garage doors.
+- **No. 2 Wentworth Road** (9321952908, garage 9322007895): the front, porch roof, hung tiles, and white ground floor.
+
+## Seen in Street View
+
+- **Takeaway:** pale grey, one storey, flat roof, glazed front under an orange sign, silver flue.
+- **Garages:** a red brick unit with a white fascia, a blank wall to the road and two white doors, then a long row of grey doors.
+- **End of the yard:** a low brick building with small windows and a flat-roofed block of brown brick, two storeys high (9320262946).
+- **House left of the takeaway** (9000000652): white end wall.
+- **2 Wentworth Road:** two white garage doors, where the older sale photograph has black ones.
+- **Near No. 99:** brick, half-timbering in the gable only, red-brown tiles, chimney.
+- **Beside Nos 2 to 8:** a white two-storey cottage with a sage green door, taken to be this row's street front.
+- **By No. 30:** a brown gabled building behind an arched brick gateway. The gateway is not drawn.
 
 ## From the review's notes or the aerial view, otherwise inferred
 
-- **Takeaway at 84 to 86** (9000000789): the notes give a small grey flat-roofed shop, a tarmac yard and white garage doors. The outline and roof follow the aerial view. Which wall holds the shopfront, its windows, wall colour and lettering are guesses. The name comes from the town council's directory.
-- **Garages** (9800000201, 9000000788): position and length follow the aerial view and lidar. The count of eleven doors is a guess.
-- **Workshop behind the takeaway** (9800000202) and **the house by the alley** (9000000791): roof and position from the aerial view, white end wall from the notes. Openings are guesses.
+- **Takeaway at 84 to 86** (9000000789): the outline and roof follow the aerial view. The division of the glass, the other windows, the flue's place and the lettering are guesses. The name comes from the town council's directory.
+- **Garages** (9800000201, 9000000788): position and length follow the aerial view and lidar. The count of eleven grey doors is a guess.
+- **Workshop behind the takeaway** (9800000202) and **the house by the alley** (9000000791): roof and position from the aerial view. The house's walls and all openings except the workshop's small windows are guesses.
 - **Nos 37 to 41** (9000001014): pale boards on the upper floor from the notes. The windows follow a photograph of No. 43, in the next terrace.
 - **South side opposite No. 27** (9000001034): the notes give a brick cottage gable, and the aerial view shows the wing. Every opening is a guess.
-- **House with the half-timbered gable near No. 99** (9322358003): the notes give brick and a half-timbered gable. That it is this building, and that both ends have the gable, are guesses.
+- **House with the half-timbered gable near No. 99** (9322358003): that it is this building, that both ends have the gable, and its openings are guesses.
 
-Also inferred: the street front of Nos 2 to 8, the side and back walls, except the garden side of Nos 2 and 8 and the courtyard side of Charter House, the rear wings of Nos 27 to 35, and the garden room at 2 Wentworth Road, which is seen only from above.
+Also inferred: the window places on the street front of Nos 2 to 8, the side and back walls, except the garden side of Nos 2 and 8 and the courtyard side of Charter House, the rear wings of Nos 27 to 35, and the garden room at 2 Wentworth Road, which is seen only from above.
 
 ## Outlines
 
