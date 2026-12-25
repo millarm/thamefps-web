@@ -45,7 +45,9 @@ P2 = lambda ts: unary_union([Polygon(t).buffer(0.02) for t in ts])
 def flat(ts): return [[(p[0], p[1]) for p in t] for t in ts]
 _w = wide.buffer(30); shapely.prepare(_w)
 near = lambda ts: [t for t in flat(ts) if _w.contains(Point(t[0]))]
-there = unary_union([P2(near(st['road'])), P2(near(st['walk'])), P2(near(wen['roads'])), P2(near(wen['paths']))])
+# Roads and pavements that the game has already.
+thereroad = unary_union([P2(near(st['road'])), P2(near(wen['roads']))]).buffer(.05).buffer(-.05)
+there = unary_union([thereroad, P2(near(st['walk'])), P2(near(wen['paths']))])
 for r in town['roads']:
     if r['name'] in OUT: there = there.union(LineString(r['points']).buffer(r['width']/2))
 # ---- houses
@@ -145,7 +147,7 @@ car = unary_union([buf(l, w/2) for l, w, _ in main]); lane = unary_union([buf(l,
 clear = solid.buffer(.25, join_style='mitre')
 car = car.difference(clear).difference(there); 
 lane = lane.difference(clear).difference(there).difference(car)
-walk = unary_union([buf(l, w/2+1.7) for l, w, _ in main]).difference(unary_union([buf(l, w/2) for l, w, _ in main+lanes])).difference(clear).difference(there)
+walk = unary_union([buf(l, w/2+1.7) for l, w, _ in main]).difference(unary_union([buf(l, w/2) for l, w, _ in main+lanes])).difference(clear).difference(there.buffer(-.12))
 allpaved = unary_union([buf(l, w/2) for l, w, _ in main+lanes])
 drives, paths, cars, reachz = [], [], [], {}
 def reach(h, x, w, most):
@@ -296,7 +298,7 @@ def wrap(s, n=190):
     return '\n        '.join(out+[line])
 # Lower layers run on a little under the higher ones, so no grass shows in the joints.
 layers = dict(road=car.union(car.buffer(.22).intersection(unary_union([walk, drive, path]).buffer(.12))).difference(unary_union([lane, clear, there])), lane=lane, walk=walk, drive=drive.union(drive.buffer(.2).intersection(walk)), path=path, foot=footp)
-kb = car.boundary.buffer(.09, cap_style='flat').intersection(walk.buffer(.1)).difference(drive.buffer(.05))
+kb = car.union(thereroad).boundary.buffer(.09, cap_style='flat').intersection(walk.buffer(.1)).difference(drive.buffer(.05))
 layers['kerb'] = kb
 rows = []
 for h in H:
