@@ -87,10 +87,10 @@ PLAIN = {
          "[0xeedbc0,0xe0d5bc,0xa05d40,0xc0ad90,0xeae3d5,0xa16a4d][origin%6] : [0xa9624b,0xc18765,0xeddcc0,0x9d5740,0xe1c4a4,0xb97861][origin%6])", "given ?? usual"),
         ("let roof=Works.roof(b.id) ?? (Areas.colour", "let roof:Int=Works.roof(b.id) ?? (Areas.colour"),
         # Buildings, paving and signs that this repository adds or replaces.
-        ("        if b.id==Leisure.id {leisureCentre(m);return}", "        if LocalStreets.draw(b,self) {return}\n        if b.id==Leisure.id {leisureCentre(m);return}"),
+        ("        if b.id==Leisure.id {leisureCentre(m);return}", "        TownTones.keep=true;let drawn=LocalStreets.draw(b,self);TownTones.keep=false\n        if drawn {return}\n        if b.id==Leisure.id {leisureCentre(m);return}"),
         ("            precondition(names==residential.probes.map(\\.name),\"Rebuild the housing atlas with bash build.sh --bake-homes\")\n", ""),
         ("+parkHedges+","+ElmsPark.hedges(parkHedges)+TownHedges.plants+ChinnorBridge.beds+"),
-        ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
+        ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        TownTones.start(mapped)\n        town=mapped\n"),
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
         ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),
         ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        ChinnorBridge.clear(&fronts)\n        MoreStreets.clear(&fronts)\n        homes=fronts\n"),
@@ -98,13 +98,20 @@ PLAIN = {
         ("        Oxford.fit(&mapped,&fitted)\n", "        Oxford.fit(&mapped,&fitted)\n        Priestend.fit(&localSurvey)\n"),
         # The deeper stone of The Prebendal's gatehouse and lodge.
         ("        case 0xb6a993,0xc39d69,0xa98b65:", "        case 0xb6a993,0xc39d69,0xa98b65,0xc9994f,0xb5945f:"),
-        ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
+        ("        churchPavement(network)\n", "        churchPavement(network)\n        TownTones.keep=true;LocalStreets.ground(self);TownTones.keep=false\n"),
+        # Browner brick for every building that no street file draws, and more in the streets.
+        ("        let rgb=SIMD3<Float>(Float(tint>>16),Float((tint>>8)&255),Float(tint&255))/255\n",
+         "        let tone=TownTones.tone(tint,a), rgb=SIMD3<Float>(Float(tone>>16),Float((tone>>8)&255),Float(tone&255))/255\n"),
+        ("        kerbCars()\n", "        TownFurniture.place(self)\n        kerbCars()\n"),
     ],
     "ChinnorArea.swift": [
         ("filter { a,b in\n            abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5 && abs(a.x-b.x)>3 && (left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4)",
          "filter { (a:P,b:P)->Bool in\n            let level=abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5, wide=abs(a.x-b.x)>3\n"
          "            let end:Bool=left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4\n            return level && wide && end"),
     ],
+    # Paving bricks on some streets, and hatched strips in place of the centre dashes.
+    "Roads.swift": [("surface(p,0.05,0x505054,road:true)", "surface(p,0.05,TownTones.road(p),road:true)"),
+                    ("for line in data.paint+data.bars {", "for line in data.paint+data.bars where !TownFurniture.hatched(line) {")],
     # The optician belongs to the next building along the walk.
     "Greyhound.swift": [("if i==0 {\n                    e.window", "if i<2 {\n                    e.window"),
                         ("if i==0 {cafe(f,ground)} else {opticians(f,ground)}", "if i==0 {cafe(f,ground)} else {GreyhoundLane.beside(self,f)}")],
