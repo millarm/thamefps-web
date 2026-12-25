@@ -10,17 +10,19 @@ Eleven places that a comparison with street photographs found wrong. Plans come 
 | Bandet Way | Brick units, a blue roller door and fascia, a concrete yard with no kerbs | 766642632 rebuilt, kerbs and grass removed, concrete, pallets and cars |
 | Lupton Road | Palisade fences and concrete yards | Fences on the frontages, yards up to the pavement |
 | Station Yard | Containers, parked cars and stacked goods, no kerbs | Containers, pallets, cars, paved strip and a hedge. Three small survey buildings here were really containers or a wall |
-| Chinnor Road | North row of brown-red brick with small gabled porches and a blank gable | 9321913586 rebuilt as cottages with a hedge |
-| Essex Road | Tower House with its corner turret; a white roughcast gabled house behind a long white wall | 766652372 and 766731148 rebuilt. Store 766736394 is not there and is removed |
+| Chinnor Road | East of Horseshoes Place, an orange brick pair with slates and two doors side by side under gabled porches, and a blank gable. West of it, a corner house of brown and grey brick with red heads, white sashes and a black plinth | 9321913586 and 9000000749 rebuilt |
+| Essex Road | Tower House with its corner turret; a dark house with red brick dressings and a white cut bargeboard, behind a long white wall with a brick coping | 766652372 and 766731148 rebuilt. Store 766736394 is not there and is removed |
 | Newbarn Close | Pale workshop with a green fascia, a lane between boards and a brick wall | 766655149 rebuilt, with fences and parking |
 | Horseshoes Place | Lane between a board fence and a hedge, brick homes beyond | Fence, hedge and brick walls |
-| Charles Jones Road | Separate houses, one with a dark roof and a white bay on both floors, paved fronts | 9600000015 and 9640000543 drawn as two houses, garages behind, paved parking on the road |
+| Charles Jones Road | Separate houses. One is cream render with buff quoins, a dark roof and a bay on both floors, the next is red brick, both with the door on the left under a lean-to. Paved fronts | 9600000015 and 9640000543 drawn as two houses, garages behind, paved parking on the road |
 | Howland Road | Brown brick garden wall, homes behind, white and blue sheds and offices, blue palisade fence, green sign | All of these. Two plain distant sheds in the same place are left out |
 | Cotmore Field | A gravel track with a field gate and rails, not a road | Track, rails, gate standing open. Kerbs, pavement and tarmac removed |
 
 ## Inferred
 
-- Numbers and sizes of windows, door sides, porch details, most colours, and all backs that no photograph shows.
+- The Essex Road house is described as dark flint or roughcast; it is drawn as grey rubble.
+- The lower range beside the Chinnor Road corner house.
+- Numbers and sizes of windows where not listed above, porch details, most colours, and all backs that no photograph shows.
 - Where each car, pallet and container stands, and container colours.
 - Heights and window rows of the Howland Road sheds and offices, and the wording on the green sign.
 - The gate at Cotmore Field is drawn open so that a bicycle can pass.
@@ -28,9 +30,9 @@ Eleven places that a comparison with street photographs found wrong. Plans come 
 
 ## Left as it was
 
-- A tan brick unit with green doors reported on Lupton Road was not matched to a building. 729714150 keeps the front that letting photographs show.
+- A two-storey buff brick block with a flat roof was reported north of the yard entrance on Lupton Road. The survey gives 766644685 there a low pitched roof, so the block was not matched and that building keeps its earlier front. 729714150 fits what is seen.
 - A building near the bend of Charles Jones Road, seen from the air, is not on the map and is not drawn.
-- 9000000749 and 766732239, and the hatched centre markings on Chinnor Road.
+- 766732239, and the hatched centre markings on Chinnor Road.
 
 ## How the kerbs are removed
 

@@ -51,7 +51,7 @@ enum EastRoads {
         for (x,z,h) in [(1329.0,966.8,5.2),(1340.2,966.0,6.4),(1342.8,964.2,5.8)] {plant(x,z,h,1.6)}
     }
     static func clear(_ fronts:inout [Int:Home]) {
-        for id in [766648694,766648899,9600000015,9640000543,9640000542,9640000544,9321913586,766652372,766731148,766655149] {fronts[id]=nil}
+        for id in [766648694,766648899,9600000015,9640000543,9640000542,9640000544,9321913586,9000000749,9800011011,766652372,766731148,766655149] {fronts[id]=nil}
     }
     static var tidied=false
     static func draw(_ b:Building,_ w:World)->Bool {
@@ -68,6 +68,8 @@ enum EastRoads {
         case 9640000544:carHouse(w,b.id,garageOne)
         case 9640000542:carHouse(w,b.id,garageTwo)
         case 9321913586:chinnorCottages(w)
+        case 9000000749:cornerHouse(w)
+        case 9800011011:break // The taller end, drawn with the rest.
         case 766652372:towerHouse(w)
         case 766731148:gabledHouse(w)
         case 766655149:workshop(w,b)
@@ -173,17 +175,25 @@ enum EastRoads {
     static func clayFront(_ w:World) {
         let s=RooksLane.block(w,9600000015,clayHouse,0,8.2,0,8.3,5.05,8.15,Look(wall:red,tile:clay,boards:white))
         let k=Look(tile:clay,boards:white)
-        RooksLane.fill(s,0,5.05,k,[.up(1.6,1.2),.up(4.1,0.6),.up(6.6,1.2),.down(1.6,1.6),.down(6.6,1.6),.door(4.1,0x2a3440),.porch(4.1)]);s.done()
+        RooksLane.fill(s,0,5.05,k,[.up(1.6,1.2),.up(5.6,1.7),.down(5.6,2.2),.door(1.6,0x2a3440)]);canopy(s,0.5,2.9,clay);s.done()
         RooksLane.rear(w,9600000015,clayHouse,[0,8.2],-8.3,5.05,k)
     }
-    /// Slates, and a white bay on both floors under its own gable.
+    /// Tiles sloping off the wall over a door, on two brackets.
+    static func canopy(_ s:Shell,_ l:Double,_ r:Double,_ tile:Int) {
+        let f=s.f, out=1.05
+        s.face([f.pos(l,out,2.35),f.pos(r,out,2.35),f.pos(r,0,3.0),f.pos(l,0,3.0)],tile,V(0,1,0))
+        f.box((l+r)/2,out-0.03,r-l,0.06,2.22,2.36,white);f.box((l+r)/2,out/2,r-l,out,2.27,2.31,white)
+        for x in [l+0.1,r-0.1] {f.box(x,0.4,0.08,0.8,2.14,2.27,white);f.box(x,0.05,0.08,0.1,1.6,2.2,white)}
+    }
+    /// Cream render, slates, and a bay on both floors under its own gable.
     static func slateFront(_ w:World) {
-        let k=Look(wall:red,tile:slate,boards:white), s=RooksLane.block(w,9640000543,slateHouse,0,6.8,0,9.6,5.05,8.3,k)
-        let l=0.6, r=3.5, out=0.75
-        s.f.box((l+r)/2,out/2,r-l,out,-0.5,5.2,roughcast)
-        s.gable(l,r,5.2,6.7,2.6,slate,roughcast,boards:white,z:out,over:0.18)
+        let cream=0xe6dac4, buff=0xc9b88f, k=Look(wall:cream,tile:slate,boards:white), s=RooksLane.block(w,9640000543,slateHouse,0,6.8,0,9.6,5.05,8.3,k)
+        let l=3.3, r=6.2, out=0.75
+        s.f.box((l+r)/2,out/2,r-l,out,-0.5,5.2,cream)
+        s.gable(l,r,5.2,6.7,2.6,slate,cream,boards:white,z:out,over:0.18)
         for (lo,hi) in [(0.75,2.15),(3.35,4.65)] {s.casement((l+r)/2,2.2,lo,hi,3,1,1,white,z:out+0.02)}
-        RooksLane.fill(s,0,5.05,k,[.up(5.2,1.15),.door(5.1,0x3b4a55),.porch(5.1)]);s.pipe(0.2,0,4.6);s.done()
+        s.quoins(0,0.1,5.0,buff,1);s.quoins(6.8,0.1,5.0,buff,-1)
+        RooksLane.fill(s,0,5.05,k,[.up(1.6,1.15),.door(1.6,0x3b4a55)]);canopy(s,0.4,2.9,slate);s.done()
         RooksLane.rear(w,9640000543,slateHouse,[0,6.8],-9.6,5.05,k)
     }
     static func carHouse(_ w:World,_ id:Int,_ r:Row) {
@@ -198,18 +208,38 @@ enum EastRoads {
 
     // MARK: Chinnor Road by Horseshoes Place
 
-    /// Brown-red brick cottages with small porches. The end by the lane is blank.
+    /// A newer orange brick pair with its two doors side by side under small
+    /// porches, and one more cottage. The end by the lane is blank.
     static func chinnorCottages(_ w:World) {
-        let id=9321913586, r=cottages, k=Look(wall:brown,tile:slate,sill:0xc9c1b2)
+        let id=9321913586, r=cottages, k=Look(wall:0xb47054,tile:slate,sill:0xc9c1b2)
         RooksLane.terrace(w,id,r,[0,6.4,12.8],0,7.5,5.45,8.09,k,[
-            [.up(1.5,1.15),.up(4.7,1.15),.down(4.6,1.5),.door(1.6,0x2f4a3a),.porch(1.6)],
-            [.up(1.7,1.15),.up(4.9,1.15),.down(1.8,1.5),.door(4.8,0x5b2d2c),.porch(4.8)]])
+            [.up(1.7,1.15),.up(4.9,1.15),.down(2.0,1.5),.door(5.2,0x2f4a3a),.porch(5.2)],
+            [.up(1.5,1.15),.up(4.7,1.15),.down(4.4,1.5),.door(1.2,0x5b2d2c),.porch(1.2)]])
         RooksLane.terrace(w,id,r,[12.8,20],-0.6,6.6,4.7,6.7,k,[[.up(1.6,1.1),.up(5.3,1.1),.down(1.7,1.4),.door(5.2,0x2a3440),.porch(5.2)]])
-        for (x,d,hi) in [(0.6,3.7,9.1),(6.4,3.7,9.2),(12.2,3.7,9.1)] {
+        for (x,d,hi) in [(6.4,3.7,9.2)] {
             let s=Shell(w,id,r.at(0,0),r.at(12.8,0));s.chimney(x,d,6.9,hi,2);s.done()
         }
         // Low clipped hedge between the doors.
-        for (a,b) in [(2.7,10.0),(12.2,16.9),(19.0,20.6)] {hedge(w,r.at(a,2.3),r.at(b,2.3),1.05,0.3)}
+        for (a,b) in [(0.2,4.3),(8.6,16.9),(19.0,20.6)] {hedge(w,r.at(a,2.3),r.at(b,2.3),1.05,0.3)}
+    }
+    /// The corner west of the lane: mixed brown and grey brick with red heads
+    /// and a red band, white sashes and a black plinth. The survey gives a
+    /// taller house by the lane and a lower range beside it.
+    static func cornerHouse(_ w:World) {
+        let id=9000000749, r=Row(P(561.17,526.72),P(573.02,536.9)), step=9.5, wide=15.62, redBrick=0x98533d
+        let k=Look(wall:0x928678,tile:slate,sill:0xc9c1b2,boards:white)
+        func opening(_ s:Shell,_ x:Double,_ lo:Double,_ hi:Double) {
+            Priestend.sash(s,x,1.0,lo,hi,2,4);s.f.panel(x,0.012,1.26,hi+0.03,hi+0.27,redBrick)
+        }
+        let low=RooksLane.block(w,id,r,0,step,0,7.18,4.2,5.6,k);low.plinth(0.45,0x24262a)
+        for x in [1.5,4.6,7.8] {opening(low,x,2.75,3.8)}
+        for x in [1.5,7.8] {opening(low,x,0.85,2.1)}
+        low.door(4.6,0.92,2.1,0x2a3440,white,light:false,room:.home);low.chimney(0.6,3.6,4.9,6.9,2);low.done()
+        let s=RooksLane.block(w,id,r,step,wide,0,7.18,5.65,7.8,k)
+        s.plinth(0.45,0x24262a);s.band(0,s.w,2.85,0.16,redBrick,out:0.02)
+        for x in [1.2,s.w-1.2] {opening(s,x,0.9,2.3);opening(s,x,3.55,4.95)}
+        s.door(s.w/2,0.92,2.1,0x2f4a3a,white,room:.home);s.chimney(s.w-0.6,3.6,6.8,9.1,2);s.done()
+        RooksLane.rear(w,id,r,[0,step],-7.18,4.2,k);RooksLane.rear(w,id,r,[step,wide],-7.18,5.65,k)
     }
     static func hedge(_ w:World,_ a:P,_ b:P,_ high:Double,_ half:Double) {
         w.barrier(a,b,0.2)
@@ -295,14 +325,16 @@ enum EastRoads {
         }
         hedge(w,r.at(-1.4,1.7),r.at(2.6,2.6),1.9,0.6);hedge(w,r.at(9.9,2.6),r.at(13.2,2.6),1.8,0.5)
     }
-    /// A roughcast house with its gable to the road, behind a long white wall.
+    /// A dark roughcast house with red brick dressings and its gable to the
+    /// road, behind a long white wall.
     static func gabledHouse(_ w:World) {
-        let id=766731148, tile=clay, dark=0x3a2a25, wide=8.0
+        let id=766731148, tile=clay, wall=0x8b8579, brick=0x98533d, wide=8.0
         let s=Shell(w,id,gabled.at(0,0),gabled.at(wide,0))
-        s.walls(5.2,17.2,roughcast);s.gable(0,wide,5.2,8.79,17.3,tile,roughcast,boards:white,over:0.35)
-        s.face([s.at(0,17.2,5.2),s.at(wide,17.2,5.2),s.at(wide/2,17.2,8.79)],roughcast,-s.out)
-        s.plinth(0.9,brown);s.band(0,wide,5.15,0.14,dark,out:0.05)
-        for x in [2.6,4,5.4] {s.board(P(x,5.3),P(x,7.5-abs(x-4)*0.9),0.04,0.14,0.04,dark)}
+        s.walls(5.2,17.2,wall);s.gable(0,wide,5.2,8.79,17.3,tile,wall,boards:white,fancy:true,over:0.35)
+        s.face([s.at(0,17.2,5.2),s.at(wide,17.2,5.2),s.at(wide/2,17.2,8.79)],wall,-s.out)
+        s.plinth(0.6,brick)
+        for y in [2.7,5.0] {s.band(0,wide,y,0.24,brick,out:0.03)}
+        s.quoins(0,0.6,5.0,brick,1);s.quoins(wide,0.6,5.0,brick,-1)
         s.bay(2.7,2.6,0.8,0.75,2.45,white,3,1,cap:tile)
         s.casement(2.7,2.0,3.4,4.75,3,1,1,white);s.casement(6.1,1.2,3.4,4.75,2,1,1,white)
         s.door(6.2,0.95,2.3,0x5b2d2c,white,glazed:1.1,room:.home)
@@ -314,12 +346,12 @@ enum EastRoads {
             for x in [3.0,8.0,13.5] {e.casement(x,1.2,3.4,4.7,2,1,1,white)}
             for x in [4.4,11.5] {e.casement(x,1.5,0.9,2.1,3,1,1,white)}
         }
-        let k=Look(wall:roughcast,tile:tile,boards:white)
+        let k=Look(wall:wall,tile:tile,boards:white)
         let g=RooksLane.block(w,id,gabled,wide,10.8,-1.2,3.1,2.5,3.9,k);g.casement(1.4,1.2,1.0,2.1,2,1,1,white);g.done()
         // The white garden wall follows the pavement to the corner house.
-        let wall=[P(949.4,676.2),P(947.2,682.5),P(944.3,689.6),P(941.2,695.4)]
-        run(w,wall,3,.stone) {f,l,low,rise in
-            f.box(0,0,l+0.02,0.24,low,rise+1.55,roughcast);f.box(0,0,l+0.03,0.32,rise+1.55,rise+1.63,0x8a4a38)
+        let garden=[P(949.4,676.2),P(947.2,682.5),P(944.3,689.6),P(941.2,695.4)]
+        run(w,garden,3,.stone) {f,l,low,rise in
+            f.box(0,0,l+0.02,0.24,low,rise+1.55,roughcast);f.box(0,0,l+0.025,0.27,low,rise+0.22,0x3b3d40);f.box(0,0,l+0.03,0.32,rise+1.55,rise+1.63,0x8a4a38)
         }
     }
 
@@ -446,7 +478,7 @@ enum EastRoads {
         l([(568,262),(715,290),(692,395),(742,410),(730,515),(590,530),(506,500)],slab,.stone)
         l([(598,535),(700,585),(642,885),(500,900),(530,700)],tar,.asphalt)
         IndustrialUnits.palisade(w,P(842.0,943.5),P(839.7,953.0),steel);IndustrialUnits.palisade(w,P(838.4,958.2),P(836.0,968.0),steel)
-        IndustrialUnits.palisade(w,P(822.4,960.8),P(829.2,962.9),blue);IndustrialUnits.palisade(w,P(787.9,948.4),P(807.6,953.0),blue)
+        IndustrialUnits.palisade(w,P(822.4,960.8),P(829.2,962.9),steel);IndustrialUnits.palisade(w,P(787.9,948.4),P(807.6,953.0),blue)
         pallets(w,P(845.5,958.6),P(848.5,959.3),2)
         // Station Yard: tarmac to the hedge, with containers and pallets.
         pave(w,[P(660,687.5),P(673,688.6),P(741,703.4),P(778,711),P(780,722.4),P(680.9,701.9),P(665,697.3),P(661,693.5)],tar)
