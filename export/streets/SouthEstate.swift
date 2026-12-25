@@ -60,14 +60,16 @@ enum SouthEstate {
     /// Newly planted, with a clear stem below the crown.
     static let young=Set(points(numbers(SouthEstateData.trees)))
     static let solid:[[P]]=houses.map(\.plan)+[SouthEstateData.road,SouthEstateData.lane,SouthEstateData.drive].flatMap(triangles)
-    /// Whether a tree in the older data can stay: not in a house or on a road.
+    /// Whether a tree in the older data can stay: not in a house, nor on a road or right beside it.
     static func keeps(_ p:P)->Bool {
-        guard holds(p) else {return true}
+        guard opens(p) else {return true}
         let built=houses.contains {(h:House)->Bool in
             let d:P=p-h.middle, across:Double=abs(dot(d,P(h.n.y,-h.n.x))), out:Double=abs(dot(d,h.n))
             return across<h.width/2+1.2 && out<h.depth/2+1.2
         }
-        return !built && !solid.contains{thame_export.inside(p,$0)}
+        if built {return false}
+        // The crown and the lower branches reach over a road that is this close.
+        return ![P(0,0),P(1.8,0),P(-1.8,0),P(0,1.8),P(0,-1.8)].contains {(d:P)->Bool in solid.contains{thame_export.inside(p+d,$0)}}
     }
     static func triangles(_ s:String)->[[P]] {
         let p=points(numbers(s))
