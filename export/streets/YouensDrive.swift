@@ -61,8 +61,8 @@ enum YouensDrive {
         // Blackmore Close and the houses round the green.
         860286933:(west,{p in p.linked(0,7.1,11.8,18.2,0,-4.6,-10.7,8.35)}),
         860287013:(west,{p in p.fronted(0,8.8,0,-10.1);p.shed(8.8,11.7,-6.9,-12.9)}),
-        860286939:(south,{p in p.link(6.4,9.3,-3.9,-10.8,[7.85]);p.house(0,6.4,0,-10.8,8.8,1)}),
-        860286938:(south,{p in p.link(0,2.5,-4.7,-11.3,[1.25]);p.house(2.5,9.4,0,-11.3,8.8,-1)}),
+        860286939:(south,{p in p.link(6.4,9.3,-3.9,-10.8,[7.85]);p.house(0,6.4,0,-10.8,8.8,1);p.flank(6.4,0,-3.9,true)}),
+        860286938:(south,{p in p.link(0,2.5,-4.7,-11.3,[1.25]);p.house(2.5,9.4,0,-11.3,8.8,-1);p.flank(2.5,0,-4.7,false)}),
         860286937:(south,{p in p.town(0,12.1,0,-9.7,8.96)}),
         860286936:(south,{p in p.fronted(0,8.9,0,-9.5)}),
         860287043:(north,{p in p.house(0,6.1,0,-9.5,8.2,1)}),
@@ -272,6 +272,16 @@ enum YouensDrive {
         func end(_ x:Double,_ z0:Double,_ z1:Double,_ right:Bool,_ eave:Double) {
             let s=right ? Shell(world,id,at(x,z0),at(x,z1)):Shell(world,id,at(x,z1),at(x,z0));s.m.offset=datum
             window(s,s.w*(right ? 0.58:0.42),0.62,eave-1.6,eave-0.5,lights:1)
+            s.done()
+        }
+
+        /// The part of an end wall that stands forward of a garage: two narrow
+        /// windows, and tiles that carry on from the garage door.
+        func flank(_ x:Double,_ z0:Double,_ z1:Double,_ right:Bool) {
+            if paving {return}
+            let s=right ? Shell(world,id,at(x,z0),at(x,z1)):Shell(world,id,at(x,z1),at(x,z0));s.m.offset=datum
+            window(s,s.w/2,0.55,3.5,4.6,lights:1);window(s,s.w/2,0.55,1.1,2.05,lights:1)
+            lean(s,s.w/2-0.75,s.w/2+0.75,0.5,2.42,2.85)
             s.done()
         }
 
