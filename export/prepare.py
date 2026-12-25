@@ -92,14 +92,23 @@ PLAIN = {
         ("+parkHedges+","+ElmsPark.hedges(parkHedges)+TownHedges.plants+ChinnorBridge.beds+"),
         ("        town=mapped\n", "        LocalStreets.add(&mapped)\n        town=mapped\n"),
         ("    let kerbSites:[KerbCar.Site]", "    var kerbSites:[KerbCar.Site]"),
-        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),
+        ("        Corbetts.fit(&mapped,&fitted,&localSurvey)\n", "        Corbetts.fit(&mapped,&fitted,&localSurvey)\n        WenmanRoad.plant(mapped,&localSurvey)\n        ChinnorBridge.fit(&localSurvey)\n        SouthEstate.fit(&localSurvey)\n        MoreStreets.fit(&localSurvey)\n"),
         ("        homes=fronts\n", "        YouensDrive.clear(&fronts)\n        ChinnorBridge.clear(&fronts)\n        MoreStreets.clear(&fronts)\n        homes=fronts\n"),
         ("        for site in Outer.local.sites {fronts", "        Priestend.clear(&fronts)\n        for site in Outer.local.sites {fronts"),
         ("        Oxford.fit(&mapped,&fitted)\n", "        Oxford.fit(&mapped,&fitted)\n        Priestend.fit(&localSurvey)\n"),
         # The deeper stone of The Prebendal's gatehouse and lodge.
         ("        case 0xb6a993,0xc39d69,0xa98b65:", "        case 0xb6a993,0xc39d69,0xa98b65,0xc9994f,0xb5945f:"),
+        # The estate south of Jane Morbey Road and Wenman Road is outside the game's limit.
+        ("if !inside(p,town.boundary) || SouthernWorks.contains(p) {return false}", "if (!inside(p,town.boundary) && !SouthEstate.opens(p)) || SouthernWorks.contains(p) {return false}"),
+        ("var buildings: [Building]; let roads: [Road]", "var buildings: [Building], roads: [Road]"),
         ("        churchPavement(network)\n", "        churchPavement(network)\n        LocalStreets.ground(self)\n"),
     ],
+    # Plain blocks that SouthEstate.swift replaces, and trees in its houses and roads.
+    "Terrain.swift": [("(Fringe.local.roofs+Wenman.local.roofs).enumerated() {", "(Fringe.local.roofs+Wenman.local.roofs).enumerated() where !SouthEstate.owns(roof) {")],
+    "Foliage.swift": [("for tree in groves[key] ?? [] {", "for tree in groves[key] ?? [] where SouthEstate.keeps(P(tree.x,tree.y)) {"),
+        ("let forecourt=Corbetts.stems.contains(crown)", "let forecourt=Corbetts.stems.contains(crown) || SouthEstate.young.contains(crown)")],
+    # Its south edge is 150 m beyond the walking grid.
+    "Walk.swift": [("static let width=8000, height=5800,", "static let width=8000, height=6200,")],
     "ChinnorArea.swift": [
         ("filter { a,b in\n            abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5 && abs(a.x-b.x)>3 && (left ? max(a.x,b.x)<0.4:min(a.x,b.x)>length-0.4)",
          "filter { (a:P,b:P)->Bool in\n            let level=abs(a.y-b.y)<0.15 && a.y>0.5 && a.y<5, wide=abs(a.x-b.x)>3\n"

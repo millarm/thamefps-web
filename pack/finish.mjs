@@ -105,7 +105,7 @@ export async function finish({ from, to, resources, source, palette, tiles, say,
 
   const flat = l => l.flatMap(p => [Math.round((p.x ?? p[0]) * 10), Math.round((p.y ?? p[1]) * 10)]);
   write('map.json', JSON.stringify({
-    tile: TILE, unit: UNIT, tiles: index, heights: scene.heights, walk: { x: -1600, y: -1140, step: 0.4, width: 8000, height: 5800 },
+    tile: TILE, unit: UNIT, tiles: index, heights: scene.heights, walk: { x: -1600, y: -1140, step: 0.4, width: 8000, height: 6200 },
     bridges: scene.bridges, stops: scene.stops, boundary: flat(scene.boundary), greens: scene.greens.map(flat), streams: scene.streams.map(flat), buildings: scene.buildings.map(flat),
     roads: scene.roads.map(r => ({ n: r.name, w: r.width, p: flat(r.points) })), rows: rows.length,
   }));

@@ -164,7 +164,7 @@ try save(CGImage(width:cover.width,height:cover.height,gray:true,pixels:[UInt8](
 try WalkGrid.bake()
 say("Walking grid")
 struct HeightGrid:Encodable {let x,y,step:Double, width,height:Int}
-let grid=HeightGrid(x:-1550,y:-1100,step:1,width:3100,height:2240)
+let grid=HeightGrid(x:-1550,y:-1100,step:1,width:3100,height:2400)
 var heights=[Int16](repeating:0,count:grid.width*grid.height)
 heights.withUnsafeMutableBufferPointer {h in
     let raw=UncheckedBox(h)
