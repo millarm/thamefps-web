@@ -7,6 +7,7 @@ import { Bike } from './bike.js';
 import { Ride } from './ride.js';
 import { Plan } from './map.js';
 import { Sound } from './sound.js';
+import { measure } from './metrics.js';
 
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = t => t * t * (3 - 2 * t);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,6 +19,7 @@ const quality = phone
 function fail(text) { $('cover').classList.add('failed'); $('note').textContent = text; }
 
 async function begin() {
+  const metrics = measure();
   const canvas = $('view');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); }
@@ -60,7 +62,7 @@ async function begin() {
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape' && typing()) { chart(false); return; }
-    if (mode === 'flight') { if ((e.code === 'Enter' || e.code === 'Space') && !$('go').disabled && document.activeElement !== $('go')) { land(); e.preventDefault(); } return; }
+    if (mode === 'flight') { if ((e.code === 'Enter' || e.code === 'Space') && !$('go').disabled && document.activeElement !== $('go') && document.activeElement !== $('uncount')) { land(); e.preventDefault(); } return; }
     if (typing()) { if (e.code === 'KeyM') chart(false); return; }
     if (/^(Arrow|Space|Key[WASD]|Shift)/.test(e.code)) e.preventDefault();
     keys.add(e.code); if (e.repeat) return;
@@ -108,12 +110,12 @@ async function begin() {
   big.addEventListener('pointerup', e => { grips.delete(e.pointerId); if (moved < 8) { const b = big.getBoundingClientRect(); travel(...plan.at(e.clientX - b.left, e.clientY - b.top)); } });
   big.addEventListener('pointercancel', e => grips.delete(e.pointerId));
   big.addEventListener('wheel', e => { e.preventDefault(); const b = big.getBoundingClientRect(), a = plan.at(e.clientX - b.left, e.clientY - b.top); plan.zoom = clamp(plan.zoom * Math.exp(-e.deltaY * 0.0015), 1, 9); const c = plan.at(e.clientX - b.left, e.clientY - b.top); plan.cx += a[0] - c[0]; plan.cz += a[1] - c[1]; plan.draw(ride); }, { passive: false });
-  for (const s of [...town.map.stops].sort((a, b) => a.name.localeCompare(b.name))) { const b = document.createElement('button'); b.textContent = s.name; b.addEventListener('click', () => travel(s.x, s.y, s.yaw)); $('stops').append(b); }
+  for (const s of [...town.map.stops].sort((a, b) => a.name.localeCompare(b.name))) { const b = document.createElement('button'); b.textContent = s.name; b.addEventListener('click', () => travel(s.x, s.y, s.yaw, s.name)); $('stops').append(b); }
   let veil = 0, going = null;
-  function travel(x, z, yaw = null) { 
+  function travel(x, z, yaw = null, place = 'A press on the map') {
     const to = yaw === null ? plan.roadside(x, z) : { x, z, yaw }, spot = ride.free(to.x, to.z);
     if (!town.clear(...spot)) { $('where').textContent = 'There is no road to ride there. Choose somewhere nearer the town.'; return; }
-    chart(false); going = to;
+    chart(false); going = to; metrics.event('place chosen', { place });
   }
 
   /* The camera */
@@ -140,7 +142,7 @@ async function begin() {
   }
   let air = 0.4;
   function above(dt) { air += dt * (calm ? 0 : 0.035); const r = 430 + 90 * Math.sin(air * 0.7), h = 205 + 45 * Math.sin(air * 0.9 + 1); eye.set(-60 + Math.cos(air) * r, h, -20 + Math.sin(air) * r * 0.85); look.set(-60 - Math.cos(air) * 60, 0, -20 - Math.sin(air) * 60); }
-  function land() { if (mode !== 'flight') return; sound.start(); mode = 'landing'; since = 0; from = { eye: eye.clone(), look: look.clone() }; $('cover').classList.add('gone'); chase.yaw = ride.heading; canvas.focus(); }
+  function land() { if (mode !== 'flight') return; metrics.event('ride started', { phone }); sound.start(); mode = 'landing'; since = 0; from = { eye: eye.clone(), look: look.clone() }; $('cover').classList.add('gone'); chase.yaw = ride.heading; canvas.focus(); }
   $('go').addEventListener('click', land);
 
   let previous = performance.now(), slow = 0, frames = 0, spent = 0, clock = 0, hudAt = 0, named = '';
@@ -181,7 +183,7 @@ async function begin() {
     sound.update(mode === 'ride' ? ride.speed : 0, ride.pedal, ride.travelled);
     if (clock - hudAt > 0.2 && mode === 'ride') {
       hudAt = clock; plan.corner(ride); $('speed').textContent = Math.round(Math.abs(ride.speed) * 2.237);
-      const s = plan.street(ride.x, ride.z); if (s && s !== named) { named = s; $('plate').textContent = s; $('plate').classList.remove('new'); void $('plate').offsetWidth; $('plate').classList.add('new'); }
+      const { name: s, gap } = plan.street(ride.x, ride.z); metrics.ride(ride.travelled, gap < 6 ? s : null); if (s && s !== named) { named = s; $('plate').textContent = s; $('plate').classList.remove('new'); void $('plate').offsetWidth; $('plate').classList.add('new'); }
     }
   }
   let hold = 0;
@@ -195,6 +197,7 @@ async function begin() {
   }
   let stopped = location.hash === '#still';
   $('note').textContent = 'Every street of Thame, ready to ride'; $('bar').parentElement.hidden = true; $('go').disabled = false; $('go').hidden = false; $('cover').classList.add('ready');
+  metrics.event('town loaded', { seconds: Math.round(performance.now() / 1000), phone });
   addEventListener('visibilitychange', () => { if (sound.ctx) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
   if (stopped) window.thame = { draw, town, ride, bike, camera, eye, look, renderer, plan, orbit, swap, land, chart, keys, shadows, set: (m, a) => { mode = m; since = 0; if (a !== undefined) air = a; if (m === 'ride') { $('cover').classList.add('gone'); document.body.classList.add('riding'); chase.yaw = ride.heading; chase.y = null; } } };
   requestAnimationFrame(frame);

@@ -33,6 +33,26 @@ Gamepads work too: triggers to pedal and brake, sticks to steer and look.
 | `export` | Compiles the Mac game's own scenery code on Linux, against small stand-ins for Apple's frameworks, and writes out every mesh. |
 | `pack` | Cuts that export into 80 m tiles with a full mesh, a layer of small parts, a simplified distant mesh, and foliage. |
 
+## Measure visits and rides
+
+`site/js/metrics.js` sends anonymous counts to [PostHog](https://posthog.com), in its EU region. The settings at the top of that file hold the project key, which is public by design, and the addresses that are counted. A fork must put in its own key, or leave it empty to send nothing.
+
+| Event | When | Properties |
+| --- | --- | --- |
+| `$pageview` | The page opens | PostHog's own, such as browser and referrer |
+| `town loaded` | The opening download is done | `seconds`, `phone` |
+| `ride started` | Start riding is pressed | `phone` |
+| `road ridden` | Every minute of riding, and when the page is left | `road`, `metres` since the last report |
+| `place chosen` | A jump from the map | `place` |
+
+- **Visitors:** unique users of `$pageview`.
+- **Distance cycled:** the sum of `metres` on `road ridden`.
+- **Popular roads:** the same sum broken down by `road`, or unique users by `road`.
+
+Distance counts towards the nearest named road up to 6 m beyond its carriageway, so riding on the pavement counts too. The rest is `Away from named roads`. Jumps across the map add nothing.
+
+It uses PostHog's [cookieless mode](https://posthog.com/docs/privacy/cookieless-tracking), which keeps nothing in the browser. **Turn on "Enable cookieless tracking" in the PostHog project's web analytics settings, or PostHog drops every event.** Its limits: a visitor who returns on another day counts as a new one, and events carry no country. Visitors can turn counting off on the opening screen, which stores only that choice. Do Not Track and Global Privacy Control are respected.
+
 ## Update the town
 
 After a change to the Mac game's model, on Linux with Swift 6, `libcairo2-dev`, Python 3 and Node 22:
@@ -83,3 +103,4 @@ The model's sources, and what in it is measured or estimated, are recorded in th
 - Photographs of Priest End and The Prebendal, viewed as references only and not included here: British Listed Buildings pages for [The Prebendal](https://britishlistedbuildings.co.uk/101368778-the-prebendal-thame), [its solar](https://britishlistedbuildings.co.uk/101047943-solar-and-attached-wall-approximately-15-metres-south-west-of-the-prebendal-thame) and [chapel](https://britishlistedbuildings.co.uk/101180882-chapel-approximately-10-metres-south-of-the-prebendal-thame), [the Old Crown](https://britishlistedbuildings.co.uk/101047967-the-old-crown-thame), [Stribblehills](https://britishlistedbuildings.co.uk/101285250-stribblehills-thame), [No. 1](https://britishlistedbuildings.co.uk/101180823-1-priest-end-thame), [No. 2](https://britishlistedbuildings.co.uk/101047942-2-priest-end-thame) and [the farmhouse](https://britishlistedbuildings.co.uk/101180842-priest-end-farmhoue-thame); Geograph [4130183](https://www.geograph.org.uk/photo/4130183) by Stefan Czapski and [165555](https://www.geograph.org.uk/photo/165555) by Edward Farrow, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/); and estate agents' sale photographs of the houses.
 - Photographs of Waitrose and Greyhound Walk, viewed as references only and not included here: [Bob Denton’s Greyhound Walk page](https://bobdenton.com/thame/greyhound-walk/), [Thame Town Council’s refurbishment notice](https://www.thametowncouncil.gov.uk/2025/05/29/waitrose-refurbishments/), the [letting details for 6 Greyhound Walk](https://s3-eu-west-1.amazonaws.com/agents-society-assets-files/pdf/9a3fef24300925943c56d5d28a6d8d33.pdf) and sale photographs of [Yeats Lodge](https://www.onthemarket.com/new-homes/developers/development/yeats-lodge-60943) ([second set](https://www.guildproperty.co.uk/property-for-sale/thame/ox9-3ly/4227588)). Written descriptions of the lane side: the [2016 police station appeal report](https://assets.publishing.service.gov.uk/media/5a7ffbf540f0b62305b8878d/16-01-20_DL_IR_Thame_Police_Station_SOxfordshire_2221828.pdf) and the [2025 signage report](https://www.thametowncouncil.gov.uk/wp-content/uploads/2025/05/1975-Policies-Key-Issues-Report.pdf).
 - [three.js](https://threejs.org) and [meshoptimizer](https://meshoptimizer.org), MIT licence, in `site/lib`.
+- [posthog-js](https://github.com/PostHog/posthog-js) 1.467.13 (the slim build without external scripts), Apache 2.0 and MIT licences, in `site/lib`.

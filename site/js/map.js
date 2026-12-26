@@ -14,7 +14,7 @@ export class Plan {
     c.strokeStyle = '#ffffff'; for (const r of m.roads) { trace(r.p); c.lineWidth = Math.max(3.5, r.w); c.stroke(); }
     c.fillStyle = '#b5674c'; for (const p of m.buildings) { trace(p); c.closePath(); c.fill(); }
   }
-  /// The street under the wheels, or the nearest one within reach.
+  /// The street under the wheels, or the nearest one within reach, and how far its carriageway is.
   street(x, z) {
     let best = null, near = 22;
     for (const r of this.named) {
@@ -24,7 +24,7 @@ export class Plan {
         const d = Math.hypot(x - ax - t * dx, z - az - t * dz) - r.w * 0.3; if (d < near) { near = d; best = r.n; }
       }
     }
-    return best;
+    return { name: best, gap: near };
   }
   /// Where to set the bike down for a press on the map: on the nearest road, on the left, facing along it.
   roadside(x, z, facing = null) {
