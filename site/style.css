@@ -55,6 +55,10 @@ h1 { margin: 0; font: 400 clamp(96px, 21vw, 260px)/.8 "Libre Caslon Display", "B
 }
 @media (max-height: 480px) { h1 { font-size: 110px; } #note { margin-top: 14px; } #go { margin-top: 12px; min-height: 48px; } .title { padding-bottom: 12px; } }
 
+#counted { display: block; }
+#counted[hidden] { display: none; }
+#uncount { padding: 6px 0; font: inherit; color: inherit; background: none; text-decoration: underline; }
+
 #atlas { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / 270px minmax(0, 1fr); background: var(--green); color: var(--paper); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #atlas header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 16px 22px; }
 #atlas h2 { margin: 0; font: 400 40px/1 "Libre Caslon Display", Baskerville, serif; }
